@@ -14,6 +14,7 @@ import './theme.css';
 import './site-refinements.css';
 import './responsive.css';
 import './home-hero.css';
+import './typography.css';
 
 const AdminPage = lazy(() => import('./admin/AdminPage.jsx'));
 const AboutPage = lazy(() => import('./pages.jsx').then((module) => ({ default: module.AboutPage })));

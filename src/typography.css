@@ -1,0 +1,15 @@
+/* Keep display headings in City Blueprint and use Manrope for all other site text. */
+#root,
+#root * {
+  font-family: 'Manrope', sans-serif !important;
+}
+
+#root :is(h1, h2, h3, h4, h5, h6),
+#root :is(h1, h2, h3, h4, h5, h6) *,
+#root .contact-title,
+#root .contact-title *,
+#root .projects-landing-caption strong,
+#root .ag-panel__text strong,
+#root .expanding-card-title {
+  font-family: 'CityBlueprint', sans-serif !important;
+}
