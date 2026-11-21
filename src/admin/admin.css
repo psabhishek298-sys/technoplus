@@ -264,3 +264,56 @@
 .admin-section-settings .admin-fields .span-2{grid-column:span 2}
 .admin-section-settings .cloudinary-uploaders{margin-top:20px}
 @media(max-width:650px){.admin-section-settings{padding:16px}.admin-section-settings-heading{align-items:flex-start;flex-direction:column}.admin-section-settings-heading button{width:100%}.admin-section-settings .admin-fields{grid-template-columns:1fr}.admin-section-settings .admin-fields .span-2{grid-column:auto}}
+
+/* Clear contrast for admin inputs and upload controls on white surfaces. */
+.admin-modal .admin-fields>label,
+.admin-section-settings .admin-fields>label{color:#292a27}
+.admin-modal .admin-fields>label>small,
+.admin-section-settings .admin-fields>label>small{color:#62635f}
+.admin-modal .admin-fields input:not([type=checkbox]),
+.admin-modal .admin-fields textarea,
+.admin-modal .admin-fields select,
+.admin-section-settings .admin-fields input:not([type=checkbox]),
+.admin-section-settings .admin-fields textarea,
+.admin-section-settings .admin-fields select{
+  border:1px solid rgba(63,64,60,.38);
+  background:#fff;
+  color:#242522;
+  box-shadow:inset 0 1px 2px rgba(25,26,24,.035);
+}
+.admin-modal .admin-fields input::placeholder,
+.admin-modal .admin-fields textarea::placeholder,
+.admin-section-settings .admin-fields input::placeholder,
+.admin-section-settings .admin-fields textarea::placeholder{color:#777873;opacity:1}
+.admin-modal .admin-fields input:hover:not(:disabled),
+.admin-modal .admin-fields textarea:hover:not(:disabled),
+.admin-modal .admin-fields select:hover:not(:disabled),
+.admin-section-settings .admin-fields input:hover:not(:disabled),
+.admin-section-settings .admin-fields textarea:hover:not(:disabled),
+.admin-section-settings .admin-fields select:hover:not(:disabled){border-color:rgba(63,64,60,.68)}
+.admin-modal .admin-fields input:focus-visible,
+.admin-modal .admin-fields textarea:focus-visible,
+.admin-modal .admin-fields select:focus-visible,
+.admin-section-settings .admin-fields input:focus-visible,
+.admin-section-settings .admin-fields textarea:focus-visible,
+.admin-section-settings .admin-fields select:focus-visible{
+  outline:2px solid rgba(63,64,60,.34);
+  outline-offset:1px;
+  border-color:#3F403C;
+  box-shadow:0 0 0 3px rgba(63,64,60,.12);
+}
+.admin-modal .checkbox-field,
+.admin-section-settings .checkbox-field{border-color:rgba(63,64,60,.3);background:#faf9f6}
+.admin-modal .cloudinary-field,
+.admin-section-settings .cloudinary-field{border:1px solid rgba(63,64,60,.3);background:#faf9f6}
+.admin-modal .cloudinary-empty,
+.admin-section-settings .cloudinary-empty{color:#555651}
+.admin-modal .cloudinary-upload-button,
+.admin-section-settings .cloudinary-upload-button{border-color:rgba(63,64,60,.38);background:#fff;color:#292a27}
+.admin-modal .admin-modal-actions>button:not(.admin-primary){border-color:rgba(63,64,60,.38);color:#292a27}
+.admin-modal .admin-close{border-color:rgba(63,64,60,.3)}
+.admin-page-title-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.admin-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 16px;border:1px solid rgba(63,64,60,.38);background:#fff;color:#292a27;font:500 11px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.admin-secondary:hover:not(:disabled){background:#f6f6f4;border-color:#3F403C}
+.admin-secondary:disabled{opacity:.58;cursor:wait}
+@media(max-width:650px){.admin-page-title-actions{width:100%;justify-content:flex-start}.admin-secondary{min-height:39px;font-size:10px}}

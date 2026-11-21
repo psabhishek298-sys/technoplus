@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ClientLogoSection } from './components/ClientLogoSection.jsx';
 import { SiteContentProvider, useSiteContent } from './firebase/SiteContentContext.jsx';
 import { SEOHead } from './components/SEOHead.jsx';
@@ -13,6 +13,7 @@ import './components/ClientLogos.css';
 import './theme.css';
 import './site-refinements.css';
 import './responsive.css';
+import './home-hero.css';
 
 const AdminPage = lazy(() => import('./admin/AdminPage.jsx'));
 const AboutPage = lazy(() => import('./pages.jsx').then((module) => ({ default: module.AboutPage })));
@@ -65,12 +66,33 @@ function Header({ loading }) {
 }
 
 function Hero() {
-  return <section className="hero" id="home" aria-label="Techno Plus architecture film">
-    <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580252/b9bhk7d33d5cht1ood3s.jpg" aria-hidden="true">
-      <source src="https://res.cloudinary.com/vpi7w3h5/video/upload/v1792589662/technoplus/hero/z3l9qsetsn8epfjl2rpy.webm" type="video/webm"/>
-    </video>
-    <div className="hero-shade"/>
-    <a className="scroll-indicator" href="#intro"><span>Scroll to explore</span><i><ArrowDown size={16}/></i></a>
+  return <section className="home-hero" id="home" aria-labelledby="home-hero-title">
+    <div className="home-hero-inner">
+      <div className="home-hero-copy">
+        <span className="home-hero-eyebrow"><i/> Independent architecture practice</span>
+        <h1 id="home-hero-title">Spaces shaped<br/><em>with purpose.</em></h1>
+        <p className="home-hero-summary">Architecture, planning and interiors shaped by people, place and the way we live.</p>
+        <div className="home-hero-meta"><span>Architecture · Planning · Interiors</span><i/><span>Est. 1990</span></div>
+        <Link className="home-hero-link" to="/projects">Explore selected work <ArrowUpRight size={17}/></Link>
+      </div>
+      <div className="home-hero-composition" aria-label="Selected interior architecture projects">
+        <span className="home-hero-coordinate" aria-hidden="true">11°03' N&nbsp; · &nbsp;76°04' E</span>
+        <figure className="home-hero-photo home-hero-photo-main">
+          <img src="/photos/official-projects/office1.jpg" alt="Daylit Techno Plus office interior with a timber staircase and open workspace" fetchPriority="high" decoding="async"/>
+          <figcaption><span>01 / 02</span><span>Light, material and movement</span></figcaption>
+        </figure>
+        <figure className="home-hero-photo home-hero-photo-detail">
+          <img src="/photos/official-projects/satheeshan-2.jpg" alt="Warm residential dining interior with a crafted timber ceiling" loading="lazy" decoding="async"/>
+          <figcaption>Spaces made for living</figcaption>
+        </figure>
+        <span className="home-hero-vertical-note" aria-hidden="true">Selected work · Kerala</span>
+      </div>
+    </div>
+    <div className="home-hero-baseline">
+      <span>Techno Plus Associates</span>
+      <span className="home-hero-outline">Architecture / Interiors</span>
+      <span>Malappuram · Kerala</span>
+    </div>
   </section>;
 }
 
@@ -106,17 +128,11 @@ function HomePage() {
   const reviewColumnSize = Math.ceil(testimonials.length / 3);
   const reviewColumns = [testimonials.slice(0, reviewColumnSize), testimonials.slice(reviewColumnSize, reviewColumnSize * 2), testimonials.slice(reviewColumnSize * 2)];
   return <main><Hero/>
-    <section className="intro section-pad" id="intro"><div className="eyebrow"><span className="eyebrow-dot"/> Independent architecture practice <span className="eyebrow-line"/></div><div className="intro-showcase"><div className="intro-content"><h1>We design <em>thoughtful spaces</em> for people and place.</h1><div className="intro-aside"><p>Techno Plus Associates is an architecture practice established in 1990. We create functional, beautiful spaces shaped by the people who use them and the places they belong to.</p><Link className="text-link" to="/about">Discover our practice <ArrowRight/></Link></div></div><div className="intro-image intro-project-image"><img src="/photos/official-projects/govardhana-3.jpg" alt="Dining veranda at Govardhana Samos Resort" loading="lazy"/><span>Spaces that connect people, place and purpose.</span></div></div></section>
-    <section className="projects section-pad home-featured-static" id="projects"><div className="section-heading home-featured-heading"><h2>Featured Projects</h2></div><div className="home-featured-grid">{featured.map(project => <Link className="home-featured-card" to={`/projects/${project.slug}`} key={project.id}><img src={project.coverImage || project.heroImage} alt={`${project.title} architecture project`} loading="lazy"/><h3>{project.title}</h3></Link>)}</div></section>
+    <section className="intro section-pad" id="intro"><div className="intro-showcase"><div className="intro-content"><h2>We design <em>thoughtful spaces</em> for people and place.</h2><div className="intro-aside"><p>A Practice Shaped by People and Place. Techno Plus Associates is an architecture practice established in 1990. We create functional and meaningful spaces through thoughtful design, blending creativity, context and a deep understanding of how people experience the built environment.</p><Link className="text-link" to="/about">Discover our practice <ArrowRight/></Link></div></div><div className="intro-image intro-project-image"><img src="/photos/official-projects/govardhana-3.jpg" alt="Dining veranda at Govardhana Samos Resort" loading="lazy"/><span>Spaces that connect people, place and purpose.</span></div></div></section>
+    <section className="projects section-pad home-featured-static" id="projects"><div className="section-heading home-featured-heading"><h2>Featured Projects</h2></div><div className="home-featured-grid">{featured.map(project => <Link className="home-featured-card" to={`/projects/${project.slug}`} key={project.id}><img src={project.coverImage || project.heroImage} alt={`${project.title} architecture project`} loading="lazy"/></Link>)}</div><div className="home-featured-footer"><Link to="/projects">All projects <ArrowRight size={15}/></Link></div></section>
     <section className="expertise section-pad" id="expertise"><div className="expertise-top"><span className="eyebrow"><span className="eyebrow-dot"/> {homeExpertiseSection.name}</span><h2>{homeExpertiseSection.heading}</h2><p>{homeExpertiseSection.description}</p></div><CinematicList items={homeExpertise.map((item, index) => ({ ...item, id: String(item.order || index + 1).padStart(2, '0'), src: item.src || item.image, to: '/projects' }))}/></section>
     <section className="reviews section-pad" aria-labelledby="reviews-title">
       <div className="reviews-heading">
-        <div className="reviews-rating" aria-label={`Rated 4.8 out of 5 from ${testimonials.length} Google reviews`}>
-          <span className="reviews-google-mark" aria-hidden="true">G</span>
-          <span className="reviews-rating-score">4.8 <i>/ 5.0</i></span>
-          <span className="reviews-rating-stars" aria-hidden="true">★★★★★</span>
-          <span className="reviews-rating-count">· {testimonials.length} Google Reviews</span>
-        </div>
         <div className="reviews-heading-copy">
           <h2 id="reviews-title">What our clients say</h2>
           <p>Real feedback and experiences from the people who trust Techno + Associates with their spaces.</p>

@@ -9,12 +9,15 @@
 .section-heading{margin-bottom:38px}
 .intro-showcase{margin-top:20px}
 main h1,main h2,main .contact-title,main .projects-landing-caption strong,main .ag-panel__text strong,main .expanding-card-title{letter-spacing:.025em!important;word-spacing:.08em;line-height:1.16!important}
-.home-featured-heading{margin-bottom:24px}
-.home-featured-heading h2{font-size:clamp(36px,5vw,64px);line-height:1.08}
-.home-featured-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
-.home-featured-card{display:block;min-width:0}
-.home-featured-card img{width:100%;aspect-ratio:1.12;object-fit:cover}
-.home-featured-card h3{margin:12px 0 0;font:400 clamp(15px,1.45vw,20px)/1.35 'DM Sans',sans-serif;letter-spacing:0}
+.home-featured-heading{margin-bottom:16px}
+.home-featured-heading h2{display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.3;font-weight:400;letter-spacing:0;color:rgba(63,64,60,.72)}
+.home-featured-heading h2:before{width:11px;height:11px;border:1px solid rgba(63,64,60,.45);border-radius:50%;content:''}
+.home-featured-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.home-featured-card{display:block;min-width:0;overflow:hidden}
+.home-featured-card img{width:100%;aspect-ratio:.72;object-fit:cover;transition:transform .5s ease}
+.home-featured-card:hover img{transform:scale(1.025)}
+.home-featured-footer{display:flex;justify-content:flex-end;margin-top:12px}
+.home-featured-footer a{display:flex;align-items:center;gap:5px;font-size:9px;text-transform:uppercase;letter-spacing:.06em}
 .expertise.has-background-image{background-size:cover}
 .expertise.copy-right .expertise-top{grid-column:2;grid-row:1}
 .expertise.copy-right .cinematic-list{grid-column:1;grid-row:1}
@@ -136,9 +139,8 @@ main h1,main h2,main .contact-title,main .projects-landing-caption strong,main .
 
 @media(max-width:700px){
 .expertise.copy-right .expertise-top,.expertise.copy-right .cinematic-list{grid-column:1;grid-row:auto}
-.home-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
-.home-featured-card img{aspect-ratio:1.05}
-.home-featured-card h3{font-size:14px;line-height:1.4}
+.home-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.home-featured-card img{aspect-ratio:.82}
   .intro{padding-top:48px;padding-bottom:46px}
   .intro-content{margin-top:20px}
   .intro-image{margin-top:28px}

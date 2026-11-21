@@ -11,13 +11,13 @@ import { firebaseReady } from './config.js';
 const SiteContentContext = createContext(null);
 
 export function SiteContentProvider({ children }) {
-  const [projects, setProjects] = useState(FALLBACK_PROJECTS);
-  const [categories, setCategories] = useState(DEFAULT_CATEGORIES.filter((item) => item.slug !== 'all'));
-  const [clients, setClients] = useState(DEFAULT_CLIENTS);
-  const [testimonials, setTestimonials] = useState(GOOGLE_TESTIMONIALS);
-  const [homeExpertise, setHomeExpertise] = useState(DEFAULT_HOME_EXPERTISE_ITEMS);
+  const [projects, setProjects] = useState(firebaseReady ? [] : FALLBACK_PROJECTS);
+  const [categories, setCategories] = useState(firebaseReady ? [] : DEFAULT_CATEGORIES.filter((item) => item.slug !== 'all'));
+  const [clients, setClients] = useState(firebaseReady ? [] : DEFAULT_CLIENTS);
+  const [testimonials, setTestimonials] = useState(firebaseReady ? [] : GOOGLE_TESTIMONIALS);
+  const [homeExpertise, setHomeExpertise] = useState(firebaseReady ? [] : DEFAULT_HOME_EXPERTISE_ITEMS);
   const [homeExpertiseSection, setHomeExpertiseSection] = useState(DEFAULT_HOME_EXPERTISE_SECTION);
-  const [aboutTourism, setAboutTourism] = useState(DEFAULT_ABOUT_TOURISM_ITEMS);
+  const [aboutTourism, setAboutTourism] = useState(firebaseReady ? [] : DEFAULT_ABOUT_TOURISM_ITEMS);
   const [aboutHero, setAboutHero] = useState(DEFAULT_ABOUT_HERO);
 
   useEffect(() => {

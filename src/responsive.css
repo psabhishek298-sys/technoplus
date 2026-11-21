@@ -873,7 +873,7 @@ iframe {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: center;
+  align-items: end;
   min-height: 100svh;
   padding: clamp(130px, 17vh, 190px) var(--gutter) 90px;
   overflow: hidden;
@@ -964,7 +964,7 @@ iframe {
   .work-index .projects-landing-hero {
     min-height: 100svh;
     padding: max(128px, calc(env(safe-area-inset-top) + 112px)) var(--gutter) 96px;
-    align-items: center;
+    align-items: end;
   }
 
   .work-index .projects-landing-copy {
@@ -1090,9 +1090,9 @@ iframe {
   }
 }
 
-/* Use Architects Daughter for paragraphs across the site only. */
+/* Use Open Sans for paragraphs across the site, while display headings keep CityBlueprint. */
 #root p {
-  font-family: 'Architects Daughter', cursive !important;
+  font-family: 'Open Sans', Arial, sans-serif !important;
 }
 
 /* Reassert the original CityBlueprint display text after the site-wide copy font override. */

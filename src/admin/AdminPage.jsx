@@ -4,9 +4,10 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { getDoc } from 'firebase/firestore';
 import { ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, Building2, FolderKanban, GripVertical, LogOut, MessageSquareQuote, Plus, Search, ShieldCheck, Trash2, Users, X } from 'lucide-react';
 import { auth, db, firebaseReady } from '../firebase/client.js';
-import { docRef, ensureAboutHeroDefaults, ensureAboutTourismDefaults, ensureHomeExpertiseDefaults, importCurrentSiteContent, markInquiryStatus, removeContent, saveContent, saveContentOrder, saveSectionSettings, subscribeAdminContent, subscribeSectionSettings } from '../firebase/content.js';
+import { docRef, ensureAboutHeroDefaults, ensureAboutTourismDefaults, ensureHomeExpertiseDefaults, importCurrentSiteContent, markInquiryStatus, removeContent, saveContent, saveContentOrder, saveSectionSettings, subscribeAdminContent, subscribeSectionSettings, syncClientLogosFromFolder } from '../firebase/content.js';
 import { DEFAULT_HOME_EXPERTISE_SECTION } from '../data/homeExpertise.js';
 import { DEFAULT_ABOUT_HERO } from '../data/aboutHero.js';
+import { DEFAULT_CLIENTS } from '../data/clients.js';
 import { useSiteContent } from '../firebase/SiteContentContext.jsx';
 import CloudinaryImageField from './CloudinaryImageField.jsx';
 import './admin.css';
@@ -128,12 +129,7 @@ export default function AdminPage() {
     if (authState !== 'admin' || !adminUser?.uid || syncedUser.current === adminUser.uid) return;
     syncedUser.current = adminUser.uid;
     let active = true;
-    Promise.all([importCurrentSiteContent(), ensureHomeExpertiseDefaults(), ensureAboutTourismDefaults(), ensureAboutHeroDefaults()]).then(([imported]) => {
-      if (!active) return;
-      setNotice(imported
-        ? `Added ${imported} existing website records to Admin. Nothing was removed or overwritten.`
-        : 'All existing website projects, categories, client logos and testimonials are already in Admin. Nothing was removed.');
-    }).catch((error) => {
+    Promise.all([ensureHomeExpertiseDefaults(), ensureAboutTourismDefaults(), ensureAboutHeroDefaults()]).catch((error) => {
       if (!active) return;
       syncedUser.current = '';
       setNotice(`${error.message || 'Could not sync existing website content.'} Use “Sync missing content” to retry.`);
@@ -324,10 +320,23 @@ export default function AdminPage() {
     try {
       const imported = await importCurrentSiteContent();
       setNotice(imported
-        ? `Synced ${imported} missing projects, categories, client logos and testimonials from the current website into Firebase. Existing admin content was kept.`
+        ? `Synced ${imported} missing projects, categories and testimonials from the current website into Firebase. Existing admin content was kept.`
         : 'The current website content is already in Firebase. Existing admin content was kept.');
     } catch (error) {
       setNotice(error.message || 'Could not import the current site content.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSyncClientLogos = async () => {
+    setBusy(true);
+    setNotice('');
+    try {
+      const { added, total } = await syncClientLogosFromFolder();
+      setNotice(`Synced all ${DEFAULT_CLIENTS.length} logos from public/clints (${added} added; ${total} client records currently in Firebase).`);
+    } catch (error) {
+      setNotice(error.message || 'Could not replace the client logos.');
     } finally {
       setBusy(false);
     }
@@ -362,9 +371,9 @@ export default function AdminPage() {
   return <main className="admin-workspace">
     <aside className="admin-sidebar"><Link to="/" className="admin-sidebar-brand"><img src="/techno-logo.svg" alt="Techno Plus"/><span>STUDIO ADMIN</span></Link><div className="admin-nav-label">CONTENT</div><nav>{NAV_TABS.map(({ id, label, icon: Icon }) => <button key={id} className={activeTab === id ? 'active' : ''} onClick={() => { setActiveTab(id); setSearch(''); setNotice(''); }}><Icon size={17}/><span>{label}</span>{id !== 'overview' && <small>{records[id].length}</small>}</button>)}</nav><div className="admin-sidebar-bottom"><Link to="/" target="_blank"><ArrowLeft size={15}/> View website</Link><span><ShieldCheck size={14}/> Admin protected</span></div></aside>
     <section className="admin-main"><header className="admin-topbar"><div><span>TECHNO PLUS ASSOCIATES</span><strong>Content management</strong></div><div className="admin-user"><span>{adminUser?.email}</span><button onClick={() => signOut(auth)} aria-label="Sign out"><LogOut size={16}/> Sign out</button></div></header>
-      <div className="admin-content"><div className="admin-page-title"><div><span className="admin-eyebrow">{activeTab === 'overview' ? 'STUDIO OVERVIEW' : 'CONTENT MANAGEMENT'}</span><h1>{activeTab === 'overview' ? <>Good day<span>.</span></> : <>{TABS.find((tab) => tab.id === activeTab)?.label}<span>.</span></>}</h1><p>{activeTab === 'overview' ? 'Your website content at a glance.' : `Manage ${TABS.find((tab) => tab.id === activeTab)?.label.toLowerCase()} published across your website.`}</p></div>{activeTab !== 'overview' && activeTab !== 'inquiries' && <button className="admin-primary admin-add" onClick={() => { setFormError(''); setEditing(newRecord()); }}><Plus size={17}/> Add {activeTab === 'projects' ? 'project' : activeTab === 'categories' ? 'category' : activeTab === 'clients' ? 'client logo' : activeTab === 'homeExpertise' ? 'service' : activeTab === 'aboutTourism' ? 'destination' : 'testimonial'}</button>}</div>
+      <div className="admin-content"><div className="admin-page-title"><div><span className="admin-eyebrow">{activeTab === 'overview' ? 'STUDIO OVERVIEW' : 'CONTENT MANAGEMENT'}</span><h1>{activeTab === 'overview' ? <>Good day<span>.</span></> : <>{TABS.find((tab) => tab.id === activeTab)?.label}<span>.</span></>}</h1><p>{activeTab === 'overview' ? 'Your website content at a glance.' : `Manage ${TABS.find((tab) => tab.id === activeTab)?.label.toLowerCase()} published across your website.`}</p></div><div className="admin-page-title-actions">{activeTab === 'clients' && <button className="admin-secondary" onClick={handleSyncClientLogos} disabled={busy}>{busy ? 'Syncing logos…' : 'Add / refresh folder logos'}</button>}{activeTab !== 'overview' && activeTab !== 'inquiries' && <button className="admin-primary admin-add" onClick={() => { setFormError(''); setEditing(newRecord()); }}><Plus size={17}/> Add {activeTab === 'projects' ? 'project' : activeTab === 'categories' ? 'category' : activeTab === 'clients' ? 'client logo' : activeTab === 'homeExpertise' ? 'service' : activeTab === 'aboutTourism' ? 'destination' : 'testimonial'}</button>}</div></div>
         {activeTab === 'overview' && <div className="admin-overview">{TABS.map(({ id, label, icon: Icon }) => <button key={id} className="" onClick={() => { setActiveTab(id); setSearch(''); }}><span><Icon size={17}/>{label}</span><strong>{records[id].length}</strong></button>)}</div>}
-        {activeTab === 'overview' && authState === 'admin' && <div className="admin-import"><div><strong>Sync website content</strong><p>Add any missing projects, categories, client logos and testimonials from the current site to Firebase. Existing records are kept; future edits from here publish to the website.</p></div><button onClick={handleImport} disabled={busy}>{busy ? 'Syncing…' : 'Sync missing content'}</button></div>}
+        {activeTab === 'overview' && authState === 'admin' && <div className="admin-import"><div><strong>Sync website content</strong><p>Add any missing projects, categories and testimonials from the current site to Firebase. Existing records are kept; future edits from here publish to the website.</p></div><button onClick={handleImport} disabled={busy}>{busy ? 'Syncing…' : 'Sync missing content'}</button></div>}
         {notice && <div className="admin-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15}/></button></div>}
         {activeTab !== 'overview' && <><div className="admin-list-heading"><div><h2>{TABS.find((tab) => tab.id === activeTab)?.label}</h2><p>{activeTab === 'inquiries' ? 'Private contact messages. Only approved admins can read them.' : activeTab === 'homeExpertise' ? 'Edit the homepage section and manage its service cards.' : activeTab === 'aboutTourism' ? 'Manage the destinations shown in the About page tourism section.' : 'Only published records appear on the public website.'}</p></div><label className="admin-search"><Search size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${activeTab}…`}/></label></div>
         {activeTab === 'homeExpertise' && <form className="admin-section-settings" onSubmit={handleSaveSectionSettings}><div className="admin-section-settings-heading"><div><strong>Section content</strong><p>These fields control the What We Do section heading and introduction.</p></div><button className="admin-primary" disabled={busy}>{busy ? 'Saving…' : 'Save section'}</button></div><div className="admin-fields"><label>Name<input value={sectionSettings.name || ''} onChange={(event) => setSectionSettings((current) => ({ ...current, name: event.target.value }))} maxLength={100} required/></label><label className="span-2">Heading<input value={sectionSettings.heading || ''} onChange={(event) => setSectionSettings((current) => ({ ...current, heading: event.target.value }))} maxLength={180} required/></label><label className="span-2">Description<textarea value={sectionSettings.description || ''} onChange={(event) => setSectionSettings((current) => ({ ...current, description: event.target.value }))} rows={3} maxLength={600} required/></label></div></form>}

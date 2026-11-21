@@ -216,7 +216,7 @@ export async function markInquiryStatus(id, status) {
 
 export async function importCurrentSiteContent() {
   if (!db) throw new Error('Firebase is not configured yet.');
-  const names = ['projects', 'categories', 'clients', 'testimonials'];
+  const names = ['projects', 'categories', 'testimonials'];
   const snapshots = await Promise.all(names.map((name) => getDocs(collection(db, name))));
   const existing = Object.fromEntries(names.map((name, index) => [name, snapshots[index].docs.map((item) => ({ id: item.id, ...item.data() }))]));
   const batch = writeBatch(db);
@@ -226,22 +226,20 @@ export async function importCurrentSiteContent() {
     return [id, { ...rest, materialsText: materials.join('\n'), galleryText: gallery.join('\n'), statsText: stats.map((item) => `${item.label} | ${item.value}`).join('\n'), published: true, createdAt, updatedAt: createdAt }];
   });
   const categories = DEFAULT_CATEGORIES.filter((item) => item.slug !== 'all').map(({ id, count, ...item }, index) => [id, { ...item, order: index + 1, published: true, createdAt, updatedAt: createdAt }]);
-  const clients = DEFAULT_CLIENTS.map(({ id, ...item }) => [id, { ...item, createdAt, updatedAt: createdAt }]);
   const testimonials = GOOGLE_TESTIMONIALS.map(({ id, name, role = '', location = '', quote, rating = 5 }, index) => [id, { name, role, location, quote, rating, order: index + 1, published: true, createdAt, updatedAt: createdAt }]);
   const existingKeys = {
     projects: new Set(existing.projects.flatMap((item) => [item.slug].filter(Boolean))),
     categories: new Set(existing.categories.flatMap((item) => [item.slug].filter(Boolean))),
-    clients: new Set(existing.clients.flatMap((item) => [item.logoPath, item.name].filter(Boolean))),
     testimonials: new Set(existing.testimonials.flatMap((item) => [item.quote].filter(Boolean))),
   };
-  const entries = { projects, categories, clients, testimonials };
+  const entries = { projects, categories, testimonials };
   let imported = 0;
   for (const collectionName of names) {
     const idSet = new Set(existing[collectionName].map((item) => item.id));
     for (const [id, value] of entries[collectionName]) {
       const dedupeKey = collectionName === 'projects' || collectionName === 'categories'
         ? value.slug
-        : collectionName === 'clients' ? (value.logoPath || value.name) : value.quote;
+        : value.quote;
       if (idSet.has(id) || existingKeys[collectionName].has(dedupeKey)) continue;
       batch.set(doc(db, collectionName, id), value);
       imported += 1;
@@ -250,6 +248,26 @@ export async function importCurrentSiteContent() {
   if (imported === 0) return 0;
   await batch.commit();
   return imported;
+}
+
+export async function syncClientLogosFromFolder() {
+  if (!db) throw new Error('Firebase is not configured yet.');
+  const existing = await getDocs(collection(db, 'clients'));
+  const existingById = new Map(existing.docs.map((item) => [item.id, item.data()]));
+  const batch = writeBatch(db);
+  let added = 0;
+  DEFAULT_CLIENTS.forEach(({ id, ...client }) => {
+    const previous = existingById.get(id);
+    if (!previous) added += 1;
+    batch.set(doc(db, 'clients', id), {
+      ...client,
+      createdAt: previous?.createdAt || serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  });
+
+  await batch.commit();
+  return { added, total: existing.size + added };
 }
 
 export function docRef(collectionName, id) {
