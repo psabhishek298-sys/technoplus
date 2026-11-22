@@ -262,8 +262,11 @@ service cloud.firestore {
     }
 
     match /siteSections/{sectionId} {
-      allow get: if (sectionId == 'homeExpertise' && (isAdmin() || resource.data.published == true))
-        || (sectionId == 'aboutHero' && (isAdmin() || resource.data.published == true))
+      // Allow missing public settings docs so anonymous listeners can fall back
+      // to the bundled defaults without a permission-denied error. Existing
+      // drafts remain private; only admins or published docs can be read.
+      allow get: if (sectionId == 'homeExpertise' && (resource == null || isAdmin() || resource.data.published == true))
+        || (sectionId == 'aboutHero' && (resource == null || isAdmin() || resource.data.published == true))
         || (sectionId == 'aboutTourismSeed' && isAdmin());
       allow list: if isAdmin();
       allow create: if isAdmin()

@@ -671,13 +671,13 @@ iframe {
   }
 
   .admin-fields,
-  .admin-modal:has(.cloudinary-uploaders) .admin-fields,
+  .admin-modal--cloudinary .admin-fields,
   .admin-section-settings .admin-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .admin-fields .span-2,
-  .admin-modal:has(.cloudinary-uploaders) .admin-fields .span-2,
+  .admin-modal--cloudinary .admin-fields .span-2,
   .admin-section-settings .admin-fields .span-2 {
     grid-column: auto;
   }
@@ -1018,6 +1018,10 @@ iframe {
 }
 
 @supports not (height: 100svh) {
+  .home-hero {
+    min-height: clamp(620px, calc(100vh - 86px), 920px);
+  }
+
   .hero {
     height: min(850px, 100vh);
   }

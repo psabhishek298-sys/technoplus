@@ -95,6 +95,10 @@ export default function AccordionGallery({
       applyLayout(!firstRunRef.current);
     };
     measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();

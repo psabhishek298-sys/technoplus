@@ -263,7 +263,7 @@ const GooeyNav = ({
     const fallback = fallbackRef.current;
     if (!stage || !canvas || !list || !overlay || !fallback) return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
     const pipeline = gl ? build(gl) : null;
     fallback.style.display = pipeline ? 'none' : 'block';
@@ -687,13 +687,15 @@ const GooeyNav = ({
       wake();
     };
 
-    const resizeObserver = new ResizeObserver(() => {
+    const handleResize = () => {
       measure();
       if (!drops.length) settle(target < 0 ? indexRef.current : target);
       else render();
-    });
-    resizeObserver.observe(stage);
-    resizeObserver.observe(list);
+    };
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(stage);
+    resizeObserver?.observe(list);
+    if (!resizeObserver) window.addEventListener('resize', handleResize);
 
     list.addEventListener('pointerover', onOver);
     list.addEventListener('pointerleave', onLeave);
@@ -717,7 +719,8 @@ const GooeyNav = ({
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', handleResize);
       list.removeEventListener('pointerover', onOver);
       list.removeEventListener('pointerleave', onLeave);
       if (gl && pipeline) {

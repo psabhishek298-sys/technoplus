@@ -81,7 +81,7 @@ const ScrollStack = ({
 
     const windowed = useWindowScroll;
     const target = windowed ? window : root;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? { matches: false };
     const cache = new Map();
     let frame = 0;
     let glide = 0;
@@ -101,7 +101,8 @@ const ScrollStack = ({
       windowed ? document.documentElement.scrollHeight - window.innerHeight : root.scrollHeight - root.clientHeight;
     const writeScroll = value => {
       written = value;
-      target.scrollTo({ top: value, behavior: 'instant' });
+      if (windowed) document.documentElement.scrollTop = value;
+      else root.scrollTop = value;
     };
 
     const write = (key, value, apply) => {
@@ -272,9 +273,9 @@ const ScrollStack = ({
       settleSoon();
     };
 
-    const observer = new ResizeObserver(schedule);
-    observer.observe(root);
-    observer.observe(inner);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    observer?.observe(root);
+    observer?.observe(inner);
     target.addEventListener('scroll', onScroll, { passive: true });
     target.addEventListener('wheel', onWheel, { passive: false });
     target.addEventListener('pointerdown', onPress, { passive: true });
@@ -288,7 +289,7 @@ const ScrollStack = ({
       cancelAnimationFrame(frame);
       cancelAnimationFrame(glide);
       window.clearTimeout(rest);
-      observer.disconnect();
+      observer?.disconnect();
       target.removeEventListener('scroll', onScroll);
       target.removeEventListener('wheel', onWheel);
       target.removeEventListener('pointerdown', onPress);

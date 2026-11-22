@@ -104,6 +104,10 @@ function ArchitecturalSketch() {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setIsDrawing(true);
+      return undefined;
+    }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setIsDrawing(true);
@@ -160,7 +164,7 @@ function NotFoundPage() {
   return <main className="subpage"><section className="page-hero not-found-hero"><div className="page-hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/>404 · Page not found</span><h1>This page<br/><em>isn't here.</em></h1><p>The address may have changed. Browse our projects or return to the home page.</p><Link className="text-link" to="/">Return home <ArrowRight/></Link></div></section></main>;
 }
 
-function ScrollToTop() { const { pathname, hash } = useLocation(); useLayoutEffect(() => { if (hash) { requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })); } else { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } }, [pathname, hash]); return null; }
+function ScrollToTop() { const { pathname, hash } = useLocation(); useLayoutEffect(() => { if (hash) { requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })); } else { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } }, [pathname, hash]); return null; }
 function MotionEnhancer() {
   const { pathname } = useLocation();
   useEffect(() => {
