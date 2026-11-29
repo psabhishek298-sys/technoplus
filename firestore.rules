@@ -184,6 +184,15 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function validSitePages(data) {
+      return only(data, ['procedurePublished', 'procedureIntro', 'createdAt', 'updatedAt'])
+        && required(data, ['procedurePublished', 'createdAt', 'updatedAt'])
+        && data.procedurePublished is bool
+        && (!data.keys().hasAny(['procedureIntro']) || boundedString(data, 'procedureIntro', 1, 1200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function validInquiry(data) {
       return only(data, ['name', 'email', 'phone', 'projectType', 'location', 'budget', 'message', 'status', 'createdAt', 'updatedAt'])
         && required(data, ['name', 'email', 'phone', 'projectType', 'location', 'budget', 'message', 'status', 'createdAt'])
@@ -267,15 +276,18 @@ service cloud.firestore {
       // drafts remain private; only admins or published docs can be read.
       allow get: if (sectionId == 'homeExpertise' && (resource == null || isAdmin() || resource.data.published == true))
         || (sectionId == 'aboutHero' && (resource == null || isAdmin() || resource.data.published == true))
+        || sectionId == 'sitePages'
         || (sectionId == 'aboutTourismSeed' && isAdmin());
       allow list: if isAdmin();
       allow create: if isAdmin()
         && ((sectionId == 'homeExpertise' && validHomeExpertiseSection(request.resource.data))
           || (sectionId == 'aboutHero' && validAboutHeroSection(request.resource.data))
+          || (sectionId == 'sitePages' && validSitePages(request.resource.data))
           || (sectionId == 'aboutTourismSeed' && validAboutTourismSeed(request.resource.data)));
       allow update: if isAdmin()
         && ((sectionId == 'homeExpertise' && validHomeExpertiseSection(request.resource.data))
           || (sectionId == 'aboutHero' && validAboutHeroSection(request.resource.data))
+          || (sectionId == 'sitePages' && validSitePages(request.resource.data))
           || (sectionId == 'aboutTourismSeed' && validAboutTourismSeed(request.resource.data)))
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isAdmin() && sectionId == 'homeExpertise';

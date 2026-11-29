@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ClientLogoSection } from './components/ClientLogoSection.jsx';
 import { SiteContentProvider, useSiteContent } from './firebase/SiteContentContext.jsx';
@@ -44,6 +44,11 @@ function Splash({ done }) {
 
 function Header({ loading }) {
   const { pathname } = useLocation();
+  const { procedurePublished, sitePagesLoaded } = useSiteContent();
+  useEffect(() => {
+    document.body.classList.toggle('on-projects', pathname === '/projects');
+    return () => document.body.classList.remove('on-projects');
+  }, [pathname]);
   if (pathname === '/admin') return null;
   const logoSource = `/techno-logo.svg?animation=${loading ? 'loading' : 'hero'}-${encodeURIComponent(pathname)}`;
   const lightHeader = pathname === '/' || (pathname.startsWith('/projects/') && pathname !== '/projects');
@@ -52,7 +57,7 @@ function Header({ loading }) {
     { label: 'Home', to: '/' },
     { label: 'Projects', to: '/projects' },
     { label: 'About', to: '/about' },
-    { label: 'Our Process', to: '/procedure' },
+    ...(procedurePublished || !sitePagesLoaded ? [{ label: 'Our Process', to: '/procedure' }] : []),
     { label: 'Contact', to: '/contact' },
   ];
   return <header className={`header ${lightHeader ? 'header-light' : ''} ${whiteLogo ? 'header-logo-white' : ''} ${pathname === '/' ? 'home-header' : ''}`}>
@@ -156,8 +161,15 @@ function HomePage() {
 
 function SiteFooter() {
   const { pathname } = useLocation();
+  const { procedurePublished, sitePagesLoaded } = useSiteContent();
   if (pathname === '/admin') return null;
-  return <footer className="footer section-pad"><div className="footer-brand"><Link to="/" className="wordmark" aria-label="Techno+ Associates home"><img className="brand-logo" src="/techno-logo.svg" alt="Techno+ Associates"/></Link><p>Malappuram<br/>Kerala</p></div><div className="footer-links"><div><span>Explore</span><Link to="/projects">Projects</Link><Link to="/about">About us</Link><Link to="/procedure">Our process</Link><Link to="/contact">Contact</Link></div><div><span>Say hello</span><a href="tel:+919037000619">+91 9037 00 0619</a><a href="mailto:info@technoplus.in">info@technoplus.in</a></div></div><div className="footer-bottom"><span>© Techno Plus Associates</span><span>Architecture · Planning · Interiors</span><a href="#top" onClick={() => window.scrollTo({top:0,behavior:'smooth'})}>Back to top ↑</a></div></footer>;
+  return <footer className="footer section-pad"><div className="footer-brand"><Link to="/" className="wordmark" aria-label="Techno Plus Associates main page"><img className="brand-logo" src="/techno-logo.svg" alt="Techno+ Associates"/></Link><p>Malappuram<br/>Kerala</p></div><div className="footer-links"><div><span>Explore</span><Link to="/projects">Projects</Link><Link to="/about">About us</Link>{(procedurePublished || !sitePagesLoaded) && <Link to="/procedure">Our process</Link>}<Link to="/contact">Contact</Link></div><div><span>Say hello</span><a href="tel:+919037000619">+91 9037 00 0619</a><a href="mailto:info@technoplus.in">info@technoplus.in</a></div></div><div className="footer-bottom"><span>© Techno Plus Associates</span><span>Architecture · Planning · Interiors</span><a href="#top" onClick={() => window.scrollTo({top:0,behavior:'smooth'})}>Back to top ↑</a></div></footer>;
+}
+
+function ProcedureRoute() {
+  const { procedurePublished, sitePagesLoaded } = useSiteContent();
+  if (!sitePagesLoaded) return <div role="status" aria-label="Loading page settings" style={{ minHeight: '60vh' }}/>;
+  return procedurePublished ? <ProcedurePage/> : <Navigate to="/" replace/>;
 }
 
 function NotFoundPage() {
@@ -197,7 +209,7 @@ function MotionEnhancer() {
 function App() {
   const [loading, setLoading] = useState(true);
   useEffect(() => { const id = window.setTimeout(() => setLoading(false), 2100); return () => window.clearTimeout(id); }, []);
-  return <BrowserRouter><SiteContentProvider><ScrollToTop/><SEOHead/><MotionEnhancer/>{loading && <Splash done={() => setLoading(false)}/>}<Header loading={loading}/><Suspense fallback={<div role="status" aria-label="Loading page" style={{ minHeight: '60vh' }}/> }><Routes><Route path="/" element={<HomePage/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/projects" element={<ProjectsPage/>}/><Route path="/projects/:slug" element={<ProjectDetailPage/>}/><Route path="/procedure" element={<ProcedurePage/>}/><Route path="/contact" element={<ContactPage/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="*" element={<NotFoundPage/>}/></Routes></Suspense><SiteFooter/></SiteContentProvider></BrowserRouter>;
+  return <BrowserRouter><SiteContentProvider><ScrollToTop/><SEOHead/><MotionEnhancer/>{loading && <Splash done={() => setLoading(false)}/>}<Header loading={loading}/><Suspense fallback={<div role="status" aria-label="Loading page" style={{ minHeight: '60vh' }}/> }><Routes><Route path="/" element={<HomePage/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/projects" element={<ProjectsPage/>}/><Route path="/projects/:slug" element={<ProjectDetailPage/>}/><Route path="/procedure" element={<ProcedureRoute/>}/><Route path="/contact" element={<ContactPage/>}/><Route path="/admin" element={<AdminPage/>}/><Route path="*" element={<NotFoundPage/>}/></Routes></Suspense><SiteFooter/></SiteContentProvider></BrowserRouter>;
 }
 
 if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';

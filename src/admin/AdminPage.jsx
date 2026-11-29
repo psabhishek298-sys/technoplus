@@ -4,10 +4,11 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { getDoc } from 'firebase/firestore';
 import { ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, Building2, FolderKanban, GripVertical, LogOut, MessageSquareQuote, Plus, Search, ShieldCheck, Trash2, Users, X } from 'lucide-react';
 import { auth, db, firebaseReady } from '../firebase/client.js';
-import { docRef, ensureAboutHeroDefaults, ensureAboutTourismDefaults, ensureHomeExpertiseDefaults, importCurrentSiteContent, markInquiryStatus, removeContent, saveContent, saveContentOrder, saveSectionSettings, subscribeAdminContent, subscribeSectionSettings, syncClientLogosFromFolder } from '../firebase/content.js';
+import { docRef, ensureAboutHeroDefaults, ensureAboutTourismDefaults, ensureHomeExpertiseDefaults, importCurrentSiteContent, markInquiryStatus, removeContent, saveContent, saveContentOrder, saveProcedurePageVisibility, saveSectionSettings, subscribeAdminContent, subscribeSectionSettings, syncClientLogosFromFolder } from '../firebase/content.js';
 import { DEFAULT_HOME_EXPERTISE_SECTION } from '../data/homeExpertise.js';
 import { DEFAULT_ABOUT_HERO } from '../data/aboutHero.js';
 import { DEFAULT_CLIENTS } from '../data/clients.js';
+import { DEFAULT_PROCEDURE_INTRO } from '../data/procedurePage.js';
 import { useSiteContent } from '../firebase/SiteContentContext.jsx';
 import CloudinaryImageField from './CloudinaryImageField.jsx';
 import './admin.css';
@@ -75,6 +76,8 @@ export default function AdminPage() {
   const [notice, setNotice] = useState('');
   const [sectionSettings, setSectionSettings] = useState(DEFAULT_HOME_EXPERTISE_SECTION);
   const [aboutHeroSettings, setAboutHeroSettings] = useState(DEFAULT_ABOUT_HERO);
+  const [procedurePublished, setProcedurePublished] = useState(true);
+  const [procedureIntro, setProcedureIntro] = useState(DEFAULT_PROCEDURE_INTRO);
   const [draggedProjectId, setDraggedProjectId] = useState('');
   const syncedUser = useRef('');
   const { categories: siteCategories } = useSiteContent();
@@ -122,7 +125,11 @@ export default function AdminPage() {
     const aboutHeroStop = subscribeSectionSettings('aboutHero', (settings) => {
       if (settings) setAboutHeroSettings({ ...DEFAULT_ABOUT_HERO, ...settings });
     }, (error) => setNotice(error.message || 'Could not load About hero settings.'));
-    return () => { unsubscribe.forEach((stop) => stop()); settingsStop(); aboutHeroStop(); };
+    const sitePagesStop = subscribeSectionSettings('sitePages', (settings) => {
+      setProcedurePublished(settings?.procedurePublished !== false);
+      setProcedureIntro(settings?.procedureIntro || DEFAULT_PROCEDURE_INTRO);
+    }, (error) => setNotice(error.message || 'Could not load website page settings.'));
+    return () => { unsubscribe.forEach((stop) => stop()); settingsStop(); aboutHeroStop(); sitePagesStop(); };
   }, [authState]);
 
   useEffect(() => {
@@ -278,6 +285,22 @@ export default function AdminPage() {
     }
   };
 
+  const handleSavePageVisibility = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setNotice('');
+    try {
+      await saveProcedurePageVisibility(procedurePublished, procedureIntro);
+      setNotice(`Our Process page settings saved. The page is ${procedurePublished ? 'visible' : 'hidden'} on the website.`);
+    } catch (error) {
+      setNotice(error.code === 'permission-denied'
+        ? 'Firebase rejected this save. Deploy the updated Firestore rules to allow the Procedure introduction field, then save again.'
+        : error.message || 'Could not save website page settings.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const openProjectEditor = (item) => {
     const gallery = String(item.galleryText || '').split('\n').map((url) => url.trim()).filter(Boolean);
     if (item.coverImage && !gallery.includes(item.coverImage)) gallery.unshift(item.coverImage);
@@ -373,6 +396,7 @@ export default function AdminPage() {
     <section className="admin-main"><header className="admin-topbar"><div><span>TECHNO PLUS ASSOCIATES</span><strong>Content management</strong></div><div className="admin-user"><span>{adminUser?.email}</span><button onClick={() => signOut(auth)} aria-label="Sign out"><LogOut size={16}/> Sign out</button></div></header>
       <div className="admin-content"><div className="admin-page-title"><div><span className="admin-eyebrow">{activeTab === 'overview' ? 'STUDIO OVERVIEW' : 'CONTENT MANAGEMENT'}</span><h1>{activeTab === 'overview' ? <>Good day<span>.</span></> : <>{TABS.find((tab) => tab.id === activeTab)?.label}<span>.</span></>}</h1><p>{activeTab === 'overview' ? 'Your website content at a glance.' : `Manage ${TABS.find((tab) => tab.id === activeTab)?.label.toLowerCase()} published across your website.`}</p></div><div className="admin-page-title-actions">{activeTab === 'clients' && <button className="admin-secondary" onClick={handleSyncClientLogos} disabled={busy}>{busy ? 'Syncing logos…' : 'Add / refresh folder logos'}</button>}{activeTab !== 'overview' && activeTab !== 'inquiries' && <button className="admin-primary admin-add" onClick={() => { setFormError(''); setEditing(newRecord()); }}><Plus size={17}/> Add {activeTab === 'projects' ? 'project' : activeTab === 'categories' ? 'category' : activeTab === 'clients' ? 'client logo' : activeTab === 'homeExpertise' ? 'service' : activeTab === 'aboutTourism' ? 'destination' : 'testimonial'}</button>}</div></div>
         {activeTab === 'overview' && <div className="admin-overview">{TABS.map(({ id, label, icon: Icon }) => <button key={id} className="" onClick={() => { setActiveTab(id); setSearch(''); }}><span><Icon size={17}/>{label}</span><strong>{records[id].length}</strong></button>)}</div>}
+        {activeTab === 'overview' && <form className="admin-section-settings" onSubmit={handleSavePageVisibility}><div className="admin-section-settings-heading"><div><strong>Website pages</strong><p>Choose whether visitors can see the Our Process page and its navigation links.</p></div><button className="admin-primary" disabled={busy}>{busy ? 'Saving…' : 'Save page settings'}</button></div><div className="admin-fields"><label className="checkbox-field"><input type="checkbox" checked={procedurePublished} onChange={(event) => setProcedurePublished(event.target.checked)}/><span>Show Our Process page<small>{procedurePublished ? 'The page and its links are visible on the website.' : 'The page and its links are hidden from visitors.'}</small></span></label><label className="span-2">Procedure introduction<textarea value={procedureIntro} onChange={(event) => setProcedureIntro(event.target.value)} rows={4} maxLength={1200} required/></label></div></form>}
         {activeTab === 'overview' && authState === 'admin' && <div className="admin-import"><div><strong>Sync website content</strong><p>Add any missing projects, categories and testimonials from the current site to Firebase. Existing records are kept; future edits from here publish to the website.</p></div><button onClick={handleImport} disabled={busy}>{busy ? 'Syncing…' : 'Sync missing content'}</button></div>}
         {notice && <div className="admin-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15}/></button></div>}
         {activeTab !== 'overview' && <><div className="admin-list-heading"><div><h2>{TABS.find((tab) => tab.id === activeTab)?.label}</h2><p>{activeTab === 'inquiries' ? 'Private contact messages. Only approved admins can read them.' : activeTab === 'homeExpertise' ? 'Edit the homepage section and manage its service cards.' : activeTab === 'aboutTourism' ? 'Manage the destinations shown in the About page tourism section.' : 'Only published records appear on the public website.'}</p></div><label className="admin-search"><Search size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${activeTab}…`}/></label></div>

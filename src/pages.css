@@ -123,3 +123,7 @@
   .project-lightbox-stage img{max-width:100%;max-height:100%}
   .project-lightbox-help{font-size:9px}
 }
+.process-intro > p { flex: 0 1 68%; width: 68%; max-width: 900px; text-align: justify; text-wrap: pretty; }
+@media (max-width: 700px) {
+  .process-intro > p { width: 100%; max-width: none; text-align: left; }
+}

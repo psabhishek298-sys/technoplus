@@ -1,0 +1,1 @@
+export const DEFAULT_PROCEDURE_INTRO = 'Every project begins with an understanding of its possibilities. Through careful exploration, thoughtful design and considered execution, we shape ideas into meaningful architectural outcomes.';

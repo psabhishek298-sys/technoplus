@@ -6,6 +6,7 @@ import { DEFAULT_HOME_EXPERTISE_ITEMS, DEFAULT_HOME_EXPERTISE_SECTION } from '..
 import { DEFAULT_ABOUT_TOURISM_ITEMS } from '../data/aboutTourism.js';
 import { DEFAULT_ABOUT_HERO } from '../data/aboutHero.js';
 import { DEFAULT_CLIENTS } from '../data/clients.js';
+import { DEFAULT_PROCEDURE_INTRO } from '../data/procedurePage.js';
 import { firebaseReady } from './config.js';
 
 const SiteContentContext = createContext(null);
@@ -19,6 +20,9 @@ export function SiteContentProvider({ children }) {
   const [homeExpertiseSection, setHomeExpertiseSection] = useState(DEFAULT_HOME_EXPERTISE_SECTION);
   const [aboutTourism, setAboutTourism] = useState(firebaseReady ? [] : DEFAULT_ABOUT_TOURISM_ITEMS);
   const [aboutHero, setAboutHero] = useState(DEFAULT_ABOUT_HERO);
+  const [procedurePublished, setProcedurePublished] = useState(true);
+  const [procedureIntro, setProcedureIntro] = useState(DEFAULT_PROCEDURE_INTRO);
+  const [sitePagesLoaded, setSitePagesLoaded] = useState(!firebaseReady);
 
   useEffect(() => {
     if (!firebaseReady) return undefined;
@@ -40,6 +44,14 @@ export function SiteContentProvider({ children }) {
         subscribeSectionSettings('aboutHero', (settings) => {
           if (settings?.backgroundImage) setAboutHero({ ...DEFAULT_ABOUT_HERO, ...settings });
         }, (error) => console.warn('Could not load About hero settings:', error)),
+        subscribeSectionSettings('sitePages', (settings) => {
+          setProcedurePublished(settings?.procedurePublished !== false);
+          setProcedureIntro(settings?.procedureIntro || DEFAULT_PROCEDURE_INTRO);
+          setSitePagesLoaded(true);
+        }, (error) => {
+          console.warn('Could not load website page settings:', error);
+          setSitePagesLoaded(true);
+        }),
       );
     }).catch((error) => console.warn('Could not initialize public content:', error));
     return () => {
@@ -48,7 +60,7 @@ export function SiteContentProvider({ children }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ projects, categories, clients, testimonials, homeExpertise, homeExpertiseSection, aboutTourism, aboutHero }), [projects, categories, clients, testimonials, homeExpertise, homeExpertiseSection, aboutTourism, aboutHero]);
+  const value = useMemo(() => ({ projects, categories, clients, testimonials, homeExpertise, homeExpertiseSection, aboutTourism, aboutHero, procedurePublished, procedureIntro, sitePagesLoaded }), [projects, categories, clients, testimonials, homeExpertise, homeExpertiseSection, aboutTourism, aboutHero, procedurePublished, procedureIntro, sitePagesLoaded]);
   return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>;
 }
 

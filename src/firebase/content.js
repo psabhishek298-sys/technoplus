@@ -87,6 +87,18 @@ export async function saveSectionSettings(sectionId, value) {
   return setDoc(ref, { ...payload, createdAt: serverTimestamp() });
 }
 
+export async function saveProcedurePageVisibility(published, intro) {
+  if (!db) throw new Error('Firebase is not configured yet.');
+  const ref = doc(db, 'siteSections', 'sitePages');
+  const snapshot = await getDoc(ref);
+  return setDoc(ref, {
+    procedurePublished: Boolean(published),
+    procedureIntro: String(intro || ''),
+    updatedAt: serverTimestamp(),
+    createdAt: snapshot.exists() ? snapshot.data().createdAt : serverTimestamp(),
+  });
+}
+
 export async function ensureAboutHeroDefaults() {
   if (!db) throw new Error('Firebase is not configured yet.');
   const ref = doc(db, 'siteSections', 'aboutHero');
