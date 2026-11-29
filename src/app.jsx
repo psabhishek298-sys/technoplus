@@ -77,22 +77,21 @@ function Hero() {
     <div className="home-hero-inner">
       <div className="home-hero-copy">
         <span className="home-hero-eyebrow"><i/> Independent architecture practice</span>
-        <h1 id="home-hero-title">Spaces shaped<br/><em>with purpose.</em></h1>
+        <h1 id="home-hero-title">Spaces<br/>shaped<br/><em>with purpose.</em></h1>
         <p className="home-hero-summary">Architecture, planning and interiors shaped by people, place and the way we live.</p>
         <div className="home-hero-meta"><span>Architecture · Planning · Interiors</span><i/><span>Est. 1990</span></div>
         <Link className="home-hero-link" to="/projects">Explore selected work <ArrowUpRight size={17}/></Link>
       </div>
       <div className="home-hero-composition" aria-label="Selected interior architecture projects">
-        <span className="home-hero-coordinate" aria-hidden="true">11°03' N&nbsp; · &nbsp;76°04' E</span>
+        <figure className="home-hero-photo home-hero-photo-back" aria-hidden="true">
+          <img src="/photos/official-projects/office2.jpg" alt="" loading="lazy" decoding="async"/>
+        </figure>
         <figure className="home-hero-photo home-hero-photo-main">
           <img src="/photos/official-projects/office1.jpg" alt="Daylit Techno Plus office interior with a timber staircase and open workspace" fetchPriority="high" decoding="async"/>
-          <figcaption><span>01 / 02</span><span>Light, material and movement</span></figcaption>
         </figure>
         <figure className="home-hero-photo home-hero-photo-detail">
           <img src="/photos/official-projects/satheeshan-2.jpg" alt="Warm dining interior with a crafted timber ceiling" loading="lazy" decoding="async"/>
-          <figcaption>Spaces made for living</figcaption>
         </figure>
-        <span className="home-hero-vertical-note" aria-hidden="true">Selected work · Kerala</span>
       </div>
     </div>
     <div className="home-hero-baseline">
@@ -139,7 +138,7 @@ function HomePage() {
   const featuredSheets = featured.map((project, index) => ({
     image: project.coverImage || project.heroImage,
     alt: `${project.title} architecture project`,
-    code: `Project ${String(index + 1).padStart(2, '0')}`,
+    code: String(index + 1).padStart(2, '0'),
     title: project.title,
     detail: [project.location, project.category, project.year].filter(Boolean).join(' · '),
     href: `/projects/${project.slug}`,
