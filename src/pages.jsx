@@ -21,7 +21,7 @@ function PageHero({ kicker, title, accent, description, image, backgroundImage, 
 export function ProjectsPage() {
   const { projects, categories } = useSiteContent();
   const [activeCategory, setActiveCategory] = useState('all');
-  const publishedCategories = useMemo(() => categories.filter((category) => category.published !== false), [categories]);
+  const publishedCategories = useMemo(() => categories.filter((category) => category.published !== false && category.slug !== 'all'), [categories]);
   useEffect(() => {
     if (activeCategory !== 'all' && !publishedCategories.some((category) => category.slug === activeCategory)) {
       setActiveCategory('all');
@@ -33,22 +33,19 @@ export function ProjectsPage() {
   return <main className="subpage work-index">
     <section className="projects-index-hero section-pad" aria-labelledby="projects-index-title">
       <div className="projects-index-heading">
-        <span className="eyebrow"><span className="eyebrow-dot"/> Techno Plus Associates · Selected work</span>
-        <h1 id="projects-index-title">Spaces shaped<br/><em>with purpose.</em></h1>
-        <p>Explore homes, destinations and spaces designed around people and place.</p>
+        <h1 id="projects-index-title">Selected Projects</h1>
       </div>
-      <div className="projects-index-count" aria-live="polite"><strong>{String(visibleProjects.length).padStart(2, '0')}</strong><span>projects shown</span></div>
     </section>
     <section className="projects-filter-scene" aria-label="Filter projects by category">
       <div className="projects-filter-row" role="group" aria-label="Project categories">
-        <button type="button" className={`filter-chip${activeCategory === 'all' ? ' selected' : ''}`} aria-pressed={activeCategory === 'all'} onClick={() => setActiveCategory('all')}>All works</button>
+        <button type="button" className={`filter-chip${activeCategory === 'all' ? ' selected' : ''}`} aria-pressed={activeCategory === 'all'} onClick={() => setActiveCategory('all')}>All</button>
         {publishedCategories.map((category) => <button type="button" className={`filter-chip${activeCategory === category.slug ? ' selected' : ''}`} key={category.id || category.slug} aria-pressed={activeCategory === category.slug} onClick={() => setActiveCategory(category.slug)}>{category.name}</button>)}
       </div>
     </section>
     <section className="project-wall section-pad" id="project-wall" aria-label={`${visibleProjects.length} projects`}>
       {visibleProjects.length ? <div className="project-wall-grid">{visibleProjects.map((p, i) => <Link className="wall-card" to={`/projects/${p.slug}`} key={p.id}>
-        <img className="wall-card-photo" src={p.coverImage || p.heroImage} alt={p.title} loading={i < 6 ? 'eager' : 'lazy'}/>
-        <span className="wall-card-caption"><strong>{p.title}</strong><small>{p.location}{p.year ? ` · ${p.year}` : ''}</small></span>
+        <span className="wall-card-media"><img className="wall-card-photo" src={p.coverImage || p.heroImage} alt={p.title} loading={i < 6 ? 'eager' : 'lazy'}/></span>
+        <span className="wall-card-caption"><strong>{p.title}</strong><small>{[p.location, p.category, p.year].filter(Boolean).join(' · ')}</small></span>
       </Link>)}</div> : <p className="projects-empty-state">No projects are currently listed in this category.</p>}
     </section>
   </main>;
