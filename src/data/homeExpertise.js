@@ -1,15 +1,15 @@
 export const DEFAULT_HOME_EXPERTISE_SECTION = {
   name: 'What we do',
   heading: 'Spaces with meaning.',
-  description: 'From a family home to a public destination, we bring architecture, interiors and landscape together around real needs.',
+  description: 'From workplaces to public destinations, we bring architecture, interiors and landscape together around real needs.',
 };
 
 export const DEFAULT_HOME_EXPERTISE_ITEMS = [
   {
     id: 'architecture',
     title: 'Architecture',
-    location: 'Residential · Pattambi, Kerala',
-    description: 'Homes, hospitality, commercial and institutional spaces.',
+    location: 'Pattambi · Kerala',
+    description: 'Hospitality, commercial, institutional and public spaces.',
     src: 'https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580240/jizatjasol7b0k3kq5aq.jpg',
     order: 1,
     published: true,

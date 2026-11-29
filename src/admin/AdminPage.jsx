@@ -37,7 +37,9 @@ const EDITORS = {
   categories: [
     { key: 'name', label: 'Category name', required: true },
   ],
-  clients: [],
+  clients: [
+    { key: 'order', label: 'Display position', type: 'number', required: true, hint: 'You can also drag client rows to reorder them.' },
+  ],
   testimonials: [
     { key: 'name', label: 'Name', required: true }, { key: 'location', label: 'Location' },
     { key: 'quote', label: 'Testimonial', type: 'textarea', required: true }, { key: 'rating', label: 'Rating (1–5)', type: 'number', required: true },
@@ -78,7 +80,7 @@ export default function AdminPage() {
   const [aboutHeroSettings, setAboutHeroSettings] = useState(DEFAULT_ABOUT_HERO);
   const [procedurePublished, setProcedurePublished] = useState(true);
   const [procedureIntro, setProcedureIntro] = useState(DEFAULT_PROCEDURE_INTRO);
-  const [draggedProjectId, setDraggedProjectId] = useState('');
+  const [draggedRecordId, setDraggedRecordId] = useState('');
   const syncedUser = useRef('');
   const { categories: siteCategories } = useSiteContent();
 
@@ -218,7 +220,7 @@ export default function AdminPage() {
       values.logoPath = editing.logoPath;
       values.name = editing.name || `Client ${String(records.clients.length + 1).padStart(2, '0')}`;
       values.website = editing.website || '';
-      values.order = editing.order || (Math.max(0, ...records.clients.map((item) => Number(item.order) || 0)) + 1);
+      values.order = Math.max(1, Number(values.order) || Number(editing.order) || records.clients.length + 1);
       values.published = true;
     }
     if (activeTab === 'testimonials') {
@@ -247,9 +249,19 @@ export default function AdminPage() {
     setBusy(true);
     setFormError('');
     try {
-      await saveContent(activeTab, editing?.id, values);
+      if (activeTab === 'clients') {
+        const targetPosition = Math.max(1, Math.min(records.clients.length + (editing.id ? 0 : 1), Number(values.order) || records.clients.length + 1));
+        const saved = await saveContent(activeTab, editing?.id, values);
+        const savedId = editing.id || saved?.id;
+        if (!editing.id && savedId) setEditing((current) => ({ ...current, id: savedId }));
+        const ordered = records.clients.filter((item) => item.id !== editing.id);
+        ordered.splice(Math.min(targetPosition - 1, ordered.length), 0, { ...editing, ...values, id: savedId });
+        await saveContentOrder('clients', ordered);
+      } else {
+        await saveContent(activeTab, editing?.id, values);
+      }
       setEditing(null);
-      setNotice(`${editingLabel} saved.`);
+      setNotice(activeTab === 'clients' ? 'Client logo and display order saved.' : `${editingLabel} saved.`);
     } catch (error) {
       setFormError(error.message || 'Could not save. Check the Firebase project and security rules.');
     } finally {
@@ -307,24 +319,27 @@ export default function AdminPage() {
     setEditing({ ...item, galleryText: gallery.join('\n') });
   };
 
-  const moveProject = async (sourceId, targetId) => {
-    const previous = records.projects;
+  const moveRecord = async (collectionName, sourceId, targetId) => {
+    if (!['projects', 'clients'].includes(collectionName)) return;
+    const previous = records[collectionName];
     const ordered = [...previous];
     const from = ordered.findIndex((item) => item.id === sourceId);
     const to = ordered.findIndex((item) => item.id === targetId);
     if (from < 0 || to < 0 || from === to) return;
     const [moved] = ordered.splice(from, 1);
     ordered.splice(to, 0, moved);
-    setRecords((current) => ({ ...current, projects: ordered.map((item, index) => ({ ...item, order: index + 1 })) }));
-    setDraggedProjectId('');
+    setRecords((current) => ({ ...current, [collectionName]: ordered.map((item, index) => ({ ...item, order: index + 1 })) }));
+    setDraggedRecordId('');
     try {
-      await saveContentOrder('projects', ordered);
-      setNotice('Project order saved. The website now uses this order.');
+      await saveContentOrder(collectionName, ordered);
+      setNotice(collectionName === 'clients' ? 'Client logo order saved.' : 'Project order saved. The website now uses this order.');
     } catch (error) {
-      setRecords((current) => ({ ...current, projects: previous }));
-      setNotice(error.message || 'Could not save project order.');
+      setRecords((current) => ({ ...current, [collectionName]: previous }));
+      setNotice(error.message || `Could not save ${collectionName === 'clients' ? 'client' : 'project'} order.`);
     }
   };
+
+  const moveProject = (sourceId, targetId) => moveRecord('projects', sourceId, targetId);
 
   const handleDelete = async (item) => {
     const title = item.title || item.name || 'this record';
@@ -402,12 +417,12 @@ export default function AdminPage() {
         {activeTab !== 'overview' && <><div className="admin-list-heading"><div><h2>{TABS.find((tab) => tab.id === activeTab)?.label}</h2><p>{activeTab === 'inquiries' ? 'Private contact messages. Only approved admins can read them.' : activeTab === 'homeExpertise' ? 'Edit the homepage section and manage its service cards.' : activeTab === 'aboutTourism' ? 'Manage the destinations shown in the About page tourism section.' : 'Only published records appear on the public website.'}</p></div><label className="admin-search"><Search size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${activeTab}…`}/></label></div>
         {activeTab === 'homeExpertise' && <form className="admin-section-settings" onSubmit={handleSaveSectionSettings}><div className="admin-section-settings-heading"><div><strong>Section content</strong><p>These fields control the What We Do section heading and introduction.</p></div><button className="admin-primary" disabled={busy}>{busy ? 'Saving…' : 'Save section'}</button></div><div className="admin-fields"><label>Name<input value={sectionSettings.name || ''} onChange={(event) => setSectionSettings((current) => ({ ...current, name: event.target.value }))} maxLength={100} required/></label><label className="span-2">Heading<input value={sectionSettings.heading || ''} onChange={(event) => setSectionSettings((current) => ({ ...current, heading: event.target.value }))} maxLength={180} required/></label><label className="span-2">Description<textarea value={sectionSettings.description || ''} onChange={(event) => setSectionSettings((current) => ({ ...current, description: event.target.value }))} rows={3} maxLength={600} required/></label></div></form>}
         {activeTab === 'aboutTourism' && <form className="admin-section-settings" onSubmit={handleSaveAboutHero}><div className="admin-section-settings-heading"><div><strong>About page hero background</strong><p>Upload or replace the full-width background image. The selected image URL is saved in Firestore.</p></div><button className="admin-primary" disabled={busy}>{busy ? 'Saving…' : 'Save image'}</button></div><div className="cloudinary-uploaders"><CloudinaryImageField label="About hero background" value={aboutHeroSettings.backgroundImage || ''} onChange={(value) => setAboutHeroSettings((current) => ({ ...current, backgroundImage: value }))}/></div></form>}
-        {activeTab === 'projects' && <p className="admin-reorder-hint"><GripVertical size={16}/> Drag a project row to change its website position, or use the arrow buttons.</p>}
-        {activeTab === 'inquiries' ? <div className="admin-inquiries">{filteredItems.length ? filteredItems.map((item) => <article key={item.id} className={`admin-inquiry ${item.status === 'new' ? 'is-new' : ''}`}><div className="admin-inquiry-head"><div><span className={`inquiry-status ${item.status || 'new'}`}>{item.status || 'new'}</span><strong>{item.name}</strong></div><time>{formatDate(item.createdAt)}</time></div><div className="admin-inquiry-contact"><a href={`mailto:${item.email}`}>{item.email}</a>{item.phone && <a href={`tel:${item.phone}`}>{item.phone}</a>}</div>{(item.projectType || item.location || item.budget) && <div className="admin-inquiry-meta">{[item.projectType, item.location, item.budget].filter(Boolean).join(' · ')}</div>}<p>{item.message}</p><div className="admin-inquiry-actions"><button onClick={() => markInquiryStatus(item.id, item.status === 'new' ? 'read' : 'new')}>{item.status === 'new' ? 'Mark as read' : 'Mark as new'}</button><button className="admin-delete" onClick={() => handleDelete(item)}><Trash2 size={14}/> Remove</button></div></article>) : <EmptyState title="No inquiries yet" description="Messages submitted through the website contact form will appear here."/>}</div> : <div className="admin-records">{filteredItems.length ? filteredItems.map((item) => { const projectIndex = records.projects.findIndex((project) => project.id === item.id); const canDrag = activeTab === 'projects' && !search.trim(); return <article className={`admin-record ${canDrag ? 'is-draggable' : ''} ${draggedProjectId === item.id ? 'is-dragging' : ''}`} key={item.id} draggable={canDrag} onDragStart={() => setDraggedProjectId(item.id)} onDragEnd={() => setDraggedProjectId('')} onDragOver={(event) => { if (canDrag) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); if (canDrag) moveProject(draggedProjectId, item.id); }}><div className="admin-record-order">{String(item.order || 0).padStart(2, '0')}</div><div className="admin-record-copy"><strong>{labelFor(item)}</strong><span>{item.category || item.location || item.slug || item.role || item.description || 'Content record'}{item.featured ? ' · Featured on home' : ''}</span></div><span className={`admin-publish ${item.published ? 'published' : 'draft'}`}>{item.published ? 'Published' : 'Draft'}</span><div className="admin-record-actions">{activeTab === 'projects' && <><button className="admin-order-button" onClick={() => projectIndex > 0 && moveProject(item.id, records.projects[projectIndex - 1].id)} disabled={projectIndex <= 0} aria-label={`Move ${labelFor(item)} up`}><ArrowUp size={16}/></button><button className="admin-order-button" onClick={() => projectIndex < records.projects.length - 1 && moveProject(item.id, records.projects[projectIndex + 1].id)} disabled={projectIndex >= records.projects.length - 1} aria-label={`Move ${labelFor(item)} down`}><ArrowDown size={16}/></button></>}<button onClick={() => activeTab === 'projects' ? openProjectEditor(item) : setEditing(item)}>Edit</button><button className="admin-delete" onClick={() => handleDelete(item)} aria-label={`Remove ${labelFor(item)}`}><Trash2 size={15}/></button></div></article>}) : <EmptyState title={`No ${activeTab} found`} description="Add a record or clear your search to see available content."/>}</div>}</>}
+        {['projects', 'clients'].includes(activeTab) && <p className="admin-reorder-hint"><GripVertical size={16}/> Drag a {activeTab === 'clients' ? 'client logo' : 'project'} row to change its website position, or use the arrow buttons.</p>}
+        {activeTab === 'inquiries' ? <div className="admin-inquiries">{filteredItems.length ? filteredItems.map((item) => <article key={item.id} className={`admin-inquiry ${item.status === 'new' ? 'is-new' : ''}`}><div className="admin-inquiry-head"><div><span className={`inquiry-status ${item.status || 'new'}`}>{item.status || 'new'}</span><strong>{item.name}</strong></div><time>{formatDate(item.createdAt)}</time></div><div className="admin-inquiry-contact"><a href={`mailto:${item.email}`}>{item.email}</a>{item.phone && <a href={`tel:${item.phone}`}>{item.phone}</a>}</div>{(item.projectType || item.location || item.budget) && <div className="admin-inquiry-meta">{[item.projectType, item.location, item.budget].filter(Boolean).join(' · ')}</div>}<p>{item.message}</p><div className="admin-inquiry-actions"><button onClick={() => markInquiryStatus(item.id, item.status === 'new' ? 'read' : 'new')}>{item.status === 'new' ? 'Mark as read' : 'Mark as new'}</button><button className="admin-delete" onClick={() => handleDelete(item)}><Trash2 size={14}/> Remove</button></div></article>) : <EmptyState title="No inquiries yet" description="Messages submitted through the website contact form will appear here."/>}</div> : <div className="admin-records">{filteredItems.length ? filteredItems.map((item) => { const recordIndex = records[activeTab].findIndex((record) => record.id === item.id); const canDrag = ['projects', 'clients'].includes(activeTab) && !search.trim(); return <article className={`admin-record ${canDrag ? 'is-draggable' : ''} ${draggedRecordId === item.id ? 'is-dragging' : ''}`} key={item.id} draggable={canDrag} onDragStart={() => setDraggedRecordId(item.id)} onDragEnd={() => setDraggedRecordId('')} onDragOver={(event) => { if (canDrag) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); if (canDrag) moveRecord(activeTab, draggedRecordId, item.id); }}><div className="admin-record-order">{String(item.order || 0).padStart(2, '0')}</div><div className={`admin-record-copy ${activeTab === 'clients' ? 'admin-client-record-logo' : ''}`}>{activeTab === 'clients' ? <img src={item.logoPath} alt={`${item.name || 'Client'} logo`}/> : <><strong>{labelFor(item)}</strong><span>{item.category || item.location || item.slug || item.role || item.description || 'Content record'}{item.featured ? ' · Featured on home' : ''}</span></>}</div><span className={`admin-publish ${item.published ? 'published' : 'draft'}`}>{item.published ? 'Published' : 'Draft'}</span><div className="admin-record-actions">{canDrag && <><button className="admin-order-button" onClick={() => recordIndex > 0 && moveRecord(activeTab, item.id, records[activeTab][recordIndex - 1].id)} disabled={recordIndex <= 0} aria-label={`Move ${activeTab === 'clients' ? 'client logo' : labelFor(item)} up`}><ArrowUp size={16}/></button><button className="admin-order-button" onClick={() => recordIndex < records[activeTab].length - 1 && moveRecord(activeTab, item.id, records[activeTab][recordIndex + 1].id)} disabled={recordIndex >= records[activeTab].length - 1} aria-label={`Move ${activeTab === 'clients' ? 'client logo' : labelFor(item)} down`}><ArrowDown size={16}/></button></>}<button onClick={() => activeTab === 'projects' ? openProjectEditor(item) : setEditing(item)}>Edit</button><button className="admin-delete" onClick={() => handleDelete(item)} aria-label={`Remove ${labelFor(item)}`}><Trash2 size={15}/></button></div></article>}) : <EmptyState title={`No ${activeTab} found`} description="Add a record or clear your search to see available content."/>}</div>}</>}
       </div>
     </section>
 
-    {editing && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditing(null); }}><section className={`admin-modal${['projects', 'homeExpertise', 'aboutTourism', 'clients'].includes(activeTab) ? ' admin-modal--cloudinary' : ''}`} role="dialog" aria-modal="true" aria-labelledby="admin-editor-title"><header><div><span className="admin-eyebrow">{editing.id ? 'UPDATE CONTENT' : 'NEW CONTENT'}</span><h2 id="admin-editor-title">{editing.id ? 'Edit' : 'Add'} {editingLabel}</h2></div><button className="admin-close" onClick={() => setEditing(null)} aria-label="Close editor"><X size={20}/></button></header><form onSubmit={handleSave}><div className="admin-fields">{editingFields.map((field) => <label key={field.key} className={`${field.type === 'textarea' ? 'span-2' : ''} ${field.type === 'checkbox' ? 'checkbox-field' : ''}`}>{field.type === 'checkbox' ? <><input type="checkbox" name={field.key} defaultChecked={Boolean(editing[field.key])}/><span>{field.label}{field.hint && <small>{field.hint}</small>}</span></> : <>{field.label}{field.type === 'textarea' ? <textarea name={field.key} value={editing[field.key] ?? ''} onChange={(event) => setEditing((current) => ({ ...current, [field.key]: event.target.value }))} required={field.required} rows={field.key === 'description' || field.key === 'quote' ? 4 : 3}/> : field.type === 'select' ? <select name={field.key} value={editing[field.key] || ''} onChange={(event) => setEditing((current) => ({ ...current, [field.key]: event.target.value }))} required={field.required}>{field.options ? field.options.map((option) => <option key={option} value={option}>{option}</option>) : <><option value="" disabled>Choose a category</option>{siteCategories.filter((item) => item.published !== false).map((item) => <option key={item.id || item.slug} value={item.name}>{item.name}</option>)}</>}</select> : <input name={field.key} type={field.type || 'text'} {...(field.type === 'number' ? { value: editing[field.key] ?? '', onChange: (event) => setEditing((current) => ({ ...current, [field.key]: event.target.value })) } : { defaultValue: editing[field.key] ?? '' })} required={field.required} min={field.key === 'rating' ? 1 : undefined} max={field.key === 'rating' ? 5 : undefined}/ >}{field.hint && <small>{field.hint}</small>}</>}</label>)}</div>
+    {editing && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditing(null); }}><section className={`admin-modal${['projects', 'homeExpertise', 'aboutTourism', 'clients'].includes(activeTab) ? ' admin-modal--cloudinary' : ''}`} role="dialog" aria-modal="true" aria-labelledby="admin-editor-title"><header><div><span className="admin-eyebrow">{editing.id ? 'UPDATE CONTENT' : 'NEW CONTENT'}</span><h2 id="admin-editor-title">{editing.id ? 'Edit' : 'Add'} {editingLabel}</h2></div><button className="admin-close" onClick={() => setEditing(null)} aria-label="Close editor"><X size={20}/></button></header><form onSubmit={handleSave}><div className="admin-fields">{editingFields.map((field) => <label key={field.key} className={`${field.type === 'textarea' ? 'span-2' : ''} ${field.type === 'checkbox' ? 'checkbox-field' : ''}`}>{field.type === 'checkbox' ? <><input type="checkbox" name={field.key} defaultChecked={Boolean(editing[field.key])}/><span>{field.label}{field.hint && <small>{field.hint}</small>}</span></> : <>{field.label}{field.type === 'textarea' ? <textarea name={field.key} value={editing[field.key] ?? ''} onChange={(event) => setEditing((current) => ({ ...current, [field.key]: event.target.value }))} required={field.required} rows={field.key === 'description' || field.key === 'quote' ? 4 : 3}/> : field.type === 'select' ? <select name={field.key} value={editing[field.key] || ''} onChange={(event) => setEditing((current) => ({ ...current, [field.key]: event.target.value }))} required={field.required}>{field.options ? field.options.map((option) => <option key={option} value={option}>{option}</option>) : <><option value="" disabled>Choose a category</option>{siteCategories.filter((item) => item.published !== false).map((item) => <option key={item.id || item.slug} value={item.name}>{item.name}</option>)}</>}</select> : <input name={field.key} type={field.type || 'text'} {...(field.type === 'number' ? { value: editing[field.key] ?? '', onChange: (event) => setEditing((current) => ({ ...current, [field.key]: event.target.value })) } : { defaultValue: editing[field.key] ?? '' })} required={field.required} min={['rating', 'order'].includes(field.key) ? 1 : undefined} max={field.key === 'rating' ? 5 : undefined}/ >}{field.hint && <small>{field.hint}</small>}</>}</label>)}</div>
       {activeTab === 'projects' && <div className="cloudinary-uploaders"><CloudinaryImageField label="Project images" multiple value={editing.galleryText || ''} onChange={(value) => { const images = value.split('\n').filter(Boolean); setEditing((current) => ({ ...current, galleryText: value, ...(images.length ? { coverImage: images[0], heroImage: images[0] } : {}) })); }}/></div>}
       {activeTab === 'homeExpertise' && <div className="cloudinary-uploaders"><CloudinaryImageField label="Photo" value={editing.src || ''} onChange={(value) => setEditing((current) => ({ ...current, src: value }))}/></div>}
       {activeTab === 'aboutTourism' && <div className="cloudinary-uploaders"><CloudinaryImageField label="Photo" value={editing.src || ''} onChange={(value) => setEditing((current) => ({ ...current, src: value }))}/></div>}

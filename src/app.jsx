@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ClientLogoSection } from './components/ClientLogoSection.jsx';
+import { FrostedFolderLookbook } from './components/ui/frosted-folder-lookbook.tsx';
 import { SiteContentProvider, useSiteContent } from './firebase/SiteContentContext.jsx';
 import { SEOHead } from './components/SEOHead.jsx';
 import { CinematicList } from './components/CinematicList.jsx';
@@ -61,7 +62,7 @@ function Header({ loading }) {
     { label: 'Contact', to: '/contact' },
   ];
   return <header className={`header ${lightHeader ? 'header-light' : ''} ${whiteLogo ? 'header-logo-white' : ''} ${pathname === '/' ? 'home-header' : ''}`}>
-    <Link to="/" className="wordmark" aria-label="Techno+ Associates home"><img key={logoSource} className="brand-logo" src={logoSource} alt="Techno+ Associates"/></Link>
+    <Link to="/" className="wordmark" aria-label="Techno Plus Associates main page"><img key={logoSource} className="brand-logo" src={logoSource} alt="Techno+ Associates"/></Link>
     <nav className="primary-nav" aria-label="Main navigation">
       <ul className="primary-nav-list">{navItems.map(({ label, to }) => {
         const active = pathname === to || (to === '/projects' && pathname.startsWith('/projects/'));
@@ -88,7 +89,7 @@ function Hero() {
           <figcaption><span>01 / 02</span><span>Light, material and movement</span></figcaption>
         </figure>
         <figure className="home-hero-photo home-hero-photo-detail">
-          <img src="/photos/official-projects/satheeshan-2.jpg" alt="Warm residential dining interior with a crafted timber ceiling" loading="lazy" decoding="async"/>
+          <img src="/photos/official-projects/satheeshan-2.jpg" alt="Warm dining interior with a crafted timber ceiling" loading="lazy" decoding="async"/>
           <figcaption>Spaces made for living</figcaption>
         </figure>
         <span className="home-hero-vertical-note" aria-hidden="true">Selected work · Kerala</span>
@@ -125,21 +126,33 @@ function ArchitecturalSketch() {
 
   return <div ref={stageRef} className={`sketch-stage ${isDrawing ? 'is-drawing' : ''}`}>
     <div className="sketch-artwork">
-      <img className="sketch-art" src="/images/architectural-sketch.png" alt="Hand-drawn architectural sketch of a modern Techno Plus home" loading="lazy"/>
+      <img className="sketch-art" src="/images/architectural-sketch.png" alt="Hand-drawn architectural sketch by Techno Plus Associates" loading="lazy"/>
       <span className="sketch-pencil" aria-hidden="true"/>
     </div>
-    <span className="sketch-caption">A home taking shape · Techno Plus Associates</span>
+    <span className="sketch-caption">A design taking shape · Techno Plus Associates</span>
   </div>;
 }
 
 function HomePage() {
   const { projects, testimonials, homeExpertise, homeExpertiseSection } = useSiteContent();
   const featured = projects.filter(p => p.featured && (p.coverImage || p.heroImage)).slice(0, 4);
+  const featuredSheets = featured.map((project, index) => ({
+    image: project.coverImage || project.heroImage,
+    alt: `${project.title} architecture project`,
+    code: `Project ${String(index + 1).padStart(2, '0')}`,
+    title: project.title,
+    detail: [project.location, project.category, project.year].filter(Boolean).join(' · '),
+    href: `/projects/${project.slug}`,
+  }));
   const reviewColumnSize = Math.ceil(testimonials.length / 3);
   const reviewColumns = [testimonials.slice(0, reviewColumnSize), testimonials.slice(reviewColumnSize, reviewColumnSize * 2), testimonials.slice(reviewColumnSize * 2)];
   return <main><Hero/>
     <section className="intro section-pad" id="intro"><div className="intro-showcase"><div className="intro-content"><h2>We design <em>thoughtful spaces</em> for people and place.</h2><div className="intro-aside"><p>A Practice Shaped by People and Place. Techno Plus Associates is an architecture practice established in 1990. We create functional and meaningful spaces through thoughtful design, blending creativity, context and a deep understanding of how people experience the built environment.</p><Link className="text-link" to="/about">Discover our practice <ArrowRight/></Link></div></div><div className="intro-image intro-project-image"><img src="/photos/official-projects/govardhana-3.jpg" alt="Dining veranda at Govardhana Samos Resort" loading="lazy"/><span>Spaces that connect people, place and purpose.</span></div></div></section>
-    <section className="projects section-pad home-featured-static" id="projects"><div className="section-heading home-featured-heading"><h2>Featured Projects</h2></div><div className="home-featured-grid">{featured.map(project => <Link className="home-featured-card" to={`/projects/${project.slug}`} key={project.id}><img src={project.coverImage || project.heroImage} alt={`${project.title} architecture project`} loading="lazy"/></Link>)}</div><div className="home-featured-footer"><Link to="/projects">All projects <ArrowRight size={15}/></Link></div></section>
+    <section className="home-featured-lookbook-section home-featured-static" id="projects" aria-labelledby="home-featured-title">
+      <div className="home-featured-lookbook-heading"><span>Selected work · Techno Plus Associates</span><h2 id="home-featured-title">Featured Projects</h2></div>
+      {featuredSheets.length > 0 && <FrostedFolderLookbook title="FEATURED PROJECTS" subtitle="Techno Plus Associates" line="Architecture · Kerala" footer="Open to explore selected work" wordmark="TECHNO+" sheets={featuredSheets} openLabel="Open project folder" closeLabel="Close project folder" tint="#c8ad7b" paper="#f3f1eb" background="#ffffff" openOnView sizeScale={1.3} height="clamp(500px, 76svh, 760px)" className="home-featured-lookbook"/>}
+      <div className="home-featured-lookbook-footer"><Link to="/projects">All projects <ArrowRight size={15}/></Link></div>
+    </section>
     <section className="expertise section-pad" id="expertise"><div className="expertise-top"><span className="eyebrow"><span className="eyebrow-dot"/> {homeExpertiseSection.name}</span><h2>{homeExpertiseSection.heading}</h2><p>{homeExpertiseSection.description}</p></div><CinematicList items={homeExpertise.map((item, index) => ({ ...item, id: String(item.order || index + 1).padStart(2, '0'), src: item.src || item.image, to: '/projects' }))}/></section>
     <section className="reviews section-pad" aria-labelledby="reviews-title">
       <div className="reviews-heading">
@@ -173,7 +186,7 @@ function ProcedureRoute() {
 }
 
 function NotFoundPage() {
-  return <main className="subpage"><section className="page-hero not-found-hero"><div className="page-hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/>404 · Page not found</span><h1>This page<br/><em>isn't here.</em></h1><p>The address may have changed. Browse our projects or return to the home page.</p><Link className="text-link" to="/">Return home <ArrowRight/></Link></div></section></main>;
+  return <main className="subpage"><section className="page-hero not-found-hero"><div className="page-hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/>404 · Page not found</span><h1>This page<br/><em>isn't here.</em></h1><p>The address may have changed. Browse our projects or return to the main page.</p><Link className="text-link" to="/">Return to main page <ArrowRight/></Link></div></section></main>;
 }
 
 function ScrollToTop() { const { pathname, hash } = useLocation(); useLayoutEffect(() => { if (hash) { requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })); } else { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } }, [pathname, hash]); return null; }

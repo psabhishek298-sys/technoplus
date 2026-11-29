@@ -13,7 +13,7 @@ const STATIC_PAGES = {
   },
   '/projects': {
     title: 'Architecture Projects in Kerala | Techno Plus Associates',
-    description: 'Explore residential, commercial, hospitality and tourism projects by Techno Plus Associates across Kerala.',
+    description: 'Explore commercial, institutional, hospitality and tourism projects by Techno Plus Associates across Kerala.',
     image: DEFAULT_IMAGE,
   },
   '/about': {

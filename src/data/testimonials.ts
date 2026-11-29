@@ -20,15 +20,6 @@ export const GOOGLE_TESTIMONIALS: TestimonialData[] = [
     created_at: '2025-01-15'
   },
   {
-    id: 'rev-02',
-    name: 'Aswathy S',
-    role: 'Homeowner',
-    location: 'Google Review • 5 Stars',
-    rating: 5,
-    quote: 'We wanted to build a well-ventilated home as far as possible, close to nature. It was challenging to find an architect who understood our needs and be with us on our journey with the same passion, patience, and professionalism. At our first meeting with the Techno Team, we were happy with the detailed discussion and knew we had made the right choice. The first design we got was perfect, very well balanced in terms of functionality and traditional looks that fit our budget. The central courtyard is my family\'s favorite place to hang out. Thank you, Vijayan Uncle, Aravind and Team, for all your efforts.',
-    created_at: '2025-01-10'
-  },
-  {
     id: 'rev-03',
     name: 'ARS 83',
     role: 'Client',
@@ -109,13 +100,4 @@ export const GOOGLE_TESTIMONIALS: TestimonialData[] = [
     quote: 'Great architecture team with creative solutions and unmatched commitment to spatial excellence.',
     created_at: '2023-07-22'
   },
-  {
-    id: 'rev-12',
-    name: 'Riyaz Babu',
-    role: 'Local Guide',
-    location: 'Google Review • 5 Stars',
-    rating: 5,
-    quote: 'Excellent professional service and visionary architectural design. Highly recommended for premium homes and commercial buildings.',
-    created_at: '2023-06-14'
-  }
 ];

@@ -236,42 +236,6 @@ main h1,main h2,main .contact-title,main .projects-landing-caption strong,main .
   background: #fff;
 }
 
-.story-image-gallery {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.05fr .95fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 10px;
-  margin: 0;
-  padding-bottom: 32px;
-}
-
-.story-image-gallery img {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  object-fit: cover;
-}
-
-.story-image-gallery img:first-child {
-  grid-row: 1 / 3;
-}
-
-.story-image-gallery figcaption {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  color: var(--ink);
-  font-size: 9px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-
 @media (max-width: 700px) {
   .about-page-hero {
     min-height: 100svh;
