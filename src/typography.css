@@ -6,6 +6,7 @@
 
 #root :is(h1, h2, h3, h4, h5, h6),
 #root :is(h1, h2, h3, h4, h5, h6) *,
+#root .process-intro > p,
 #root .contact-title,
 #root .contact-title *,
 #root .projects-landing-caption strong,

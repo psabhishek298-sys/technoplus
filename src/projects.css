@@ -225,3 +225,24 @@
   .work-index .wall-card-caption strong { font-size: 12px; }
   .work-index .wall-card-caption small { font-size: 9px; }
 }
+/* Keep the Projects wordmark visible on the white portfolio page and clear the title below it. */
+@media (min-width: 601px) {
+  body.on-projects .header .wordmark {
+    position: absolute;
+    top: 14px;
+    left: var(--gutter);
+    transform: none;
+  }
+  body.on-projects .header .brand-logo {
+    width: auto;
+    height: 100px;
+    max-width: 88px;
+    filter: none;
+  }
+  .work-index .projects-index-hero {
+    padding-top: clamp(160px, 17vh, 184px);
+  }
+}
+@media (max-width: 600px) {
+  body.on-projects .header .brand-logo { filter: none; }
+}

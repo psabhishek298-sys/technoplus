@@ -53,7 +53,7 @@ function Header({ loading }) {
   if (pathname === '/admin') return null;
   const logoSource = `/techno-logo.svg?animation=${loading ? 'loading' : 'hero'}-${encodeURIComponent(pathname)}`;
   const lightHeader = pathname === '/' || (pathname.startsWith('/projects/') && pathname !== '/projects');
-  const whiteLogo = pathname === '/projects' || pathname === '/about' || pathname === '/procedure' || pathname.startsWith('/projects/');
+  const whiteLogo = pathname === '/about' || pathname === '/procedure' || pathname.startsWith('/projects/');
   const navItems = [
     { label: 'Home', to: '/' },
     { label: 'Projects', to: '/projects' },
@@ -61,7 +61,7 @@ function Header({ loading }) {
     ...(procedurePublished || !sitePagesLoaded ? [{ label: 'Our Process', to: '/procedure' }] : []),
     { label: 'Contact', to: '/contact' },
   ];
-  return <header className={`header ${lightHeader ? 'header-light' : ''} ${whiteLogo ? 'header-logo-white' : ''} ${pathname === '/' ? 'home-header' : ''}`}>
+  return <header className={`header ${lightHeader ? 'header-light' : ''} ${whiteLogo ? 'header-logo-white' : ''} ${pathname === '/' ? 'home-header' : ''} ${pathname === '/contact' ? 'contact-header' : ''}`}>
     <Link to="/" className="wordmark" aria-label="Techno Plus Associates main page"><img key={logoSource} className="brand-logo" src={logoSource} alt="Techno+ Associates"/></Link>
     <nav className="primary-nav" aria-label="Main navigation">
       <ul className="primary-nav-list">{navItems.map(({ label, to }) => {
