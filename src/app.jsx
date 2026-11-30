@@ -78,15 +78,15 @@ function Hero() {
         <h1 id="home-hero-title">Technoplus<br/><span className="home-hero-heading-second"><i aria-hidden="true">✳</i> Associates</span></h1>
         <div className="home-hero-meta"><span>Architecture · Planning · Interiors</span><i/><span>Est. 1990</span></div>
       </div>
-      <div className="home-hero-composition" aria-label="Selected interior architecture projects">
+      <div className="home-hero-composition" aria-label="Selected architectural projects">
         <figure className="home-hero-photo home-hero-photo-back" aria-hidden="true">
-          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580244/k5p8zwaefiofcwgd8yvx.jpg" alt="" loading="lazy" decoding="async"/>
+          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580248/qm8edblvmlrhvyitq7bg.jpg" alt="" loading="lazy" decoding="async"/>
         </figure>
         <figure className="home-hero-photo home-hero-photo-main">
-          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580245/vsodvnegla4iktumpo03.jpg" alt="Selected interior architecture project" fetchPriority="high" decoding="async"/>
+          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580248/mnlbp66znd3qtodsvzwq.jpg" alt="Bright exterior view of Mr. Satheeshan's Residence" fetchPriority="high" decoding="async"/>
         </figure>
         <figure className="home-hero-photo home-hero-photo-detail">
-          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580254/pyq4wmqdhu510ecmgqww.jpg" alt="Warm dining interior with crafted timber details" loading="lazy" decoding="async"/>
+          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580246/rifzdrpkyjnbk9o5ltbn.jpg" alt="Exterior landscape and architecture at Govardhana Samos Resort" loading="lazy" decoding="async"/>
         </figure>
       </div>
     </div>
