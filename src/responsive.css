@@ -1019,7 +1019,8 @@ iframe {
 
 @supports not (height: 100svh) {
   .home-hero {
-    min-height: clamp(620px, calc(100vh - 86px), 920px);
+    height: 100vh;
+    min-height: 0;
   }
 
   .hero {

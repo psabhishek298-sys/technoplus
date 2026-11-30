@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useSiteContent } from '../firebase/SiteContentContext.jsx';
 
 const SITE_ORIGIN = 'https://technoplus-one.vercel.app';
-const DEFAULT_IMAGE = `${SITE_ORIGIN}/photos/official-projects/satheeshan-1.jpg`;
+const DEFAULT_IMAGE = `${SITE_ORIGIN}https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580252/b9bhk7d33d5cht1ood3s.jpg`;
 
 const STATIC_PAGES = {
   '/': {

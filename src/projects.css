@@ -258,6 +258,34 @@
   height: 1px;
   background: #111;
 }
+
+/* Keep every project card aligned in a calm, consistent grid. */
+.work-index .project-wall-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(24px, 3vw, 40px);
+}
+.work-index .wall-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.work-index .wall-card .wall-card-media {
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1 !important;
+}
+.work-index .wall-card-caption {
+  flex: 1;
+  min-height: 58px;
+  padding-top: 11px;
+}
+@media (max-width: 900px) {
+  .work-index .project-wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .work-index .project-wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+  .work-index .wall-card-caption { min-height: 50px; padding-top: 8px; }
+}
 @media (max-width: 600px) {
   .work-index .projects-filter-scene { padding-bottom: 16px; }
   .work-index .projects-filter-row { column-gap: 18px; row-gap: 11px; }

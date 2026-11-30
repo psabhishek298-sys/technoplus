@@ -4,9 +4,9 @@ import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } fr
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ClientLogoSection } from './components/ClientLogoSection.jsx';
 import { FrostedFolderLookbook } from './components/ui/frosted-folder-lookbook.tsx';
+import { CinematicList } from './components/CinematicList.jsx';
 import { SiteContentProvider, useSiteContent } from './firebase/SiteContentContext.jsx';
 import { SEOHead } from './components/SEOHead.jsx';
-import { CinematicList } from './components/CinematicList.jsx';
 import './styles.css';
 import './pages.css';
 import './components/BrandLogo.css';
@@ -76,21 +76,18 @@ function Hero() {
   return <section className="home-hero" id="home" aria-labelledby="home-hero-title">
     <div className="home-hero-inner">
       <div className="home-hero-copy">
-        <span className="home-hero-eyebrow"><i/> Independent architecture practice</span>
-        <h1 id="home-hero-title">Spaces<br/>shaped<br/><em>with purpose.</em></h1>
-        <p className="home-hero-summary">Architecture, planning and interiors shaped by people, place and the way we live.</p>
+        <h1 id="home-hero-title">Technoplus<br/><span className="home-hero-heading-second"><i aria-hidden="true">✳</i> Associates</span></h1>
         <div className="home-hero-meta"><span>Architecture · Planning · Interiors</span><i/><span>Est. 1990</span></div>
-        <Link className="home-hero-link" to="/projects">Explore selected work <ArrowUpRight size={17}/></Link>
       </div>
       <div className="home-hero-composition" aria-label="Selected interior architecture projects">
         <figure className="home-hero-photo home-hero-photo-back" aria-hidden="true">
-          <img src="/photos/official-projects/office2.jpg" alt="" loading="lazy" decoding="async"/>
+          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580245/vsodvnegla4iktumpo03.jpg" alt="" loading="lazy" decoding="async"/>
         </figure>
         <figure className="home-hero-photo home-hero-photo-main">
-          <img src="/photos/official-projects/office1.jpg" alt="Daylit Techno Plus office interior with a timber staircase and open workspace" fetchPriority="high" decoding="async"/>
+          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580244/k5p8zwaefiofcwgd8yvx.jpg" alt="Double-height interior with a timber staircase" fetchPriority="high" decoding="async"/>
         </figure>
         <figure className="home-hero-photo home-hero-photo-detail">
-          <img src="/photos/official-projects/satheeshan-2.jpg" alt="Warm dining interior with a crafted timber ceiling" loading="lazy" decoding="async"/>
+          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580254/pyq4wmqdhu510ecmgqww.jpg" alt="Warm dining interior with crafted timber details" loading="lazy" decoding="async"/>
         </figure>
       </div>
     </div>
@@ -125,7 +122,7 @@ function ArchitecturalSketch() {
 
   return <div ref={stageRef} className={`sketch-stage ${isDrawing ? 'is-drawing' : ''}`}>
     <div className="sketch-artwork">
-      <img className="sketch-art" src="/images/architectural-sketch.png" alt="Hand-drawn architectural sketch by Techno Plus Associates" loading="lazy"/>
+      <img className="sketch-art" src="https://res.cloudinary.com/vpi7w3h5/image/upload/v1796045452/technoplus-site-media/illustrations/t1aflrwg7hgnwtrxf7il.png" alt="Hand-drawn architectural sketch by Techno Plus Associates" loading="lazy"/>
       <span className="sketch-pencil" aria-hidden="true"/>
     </div>
     <span className="sketch-caption">A design taking shape · Techno Plus Associates</span>
@@ -146,7 +143,7 @@ function HomePage() {
   const reviewColumnSize = Math.ceil(testimonials.length / 3);
   const reviewColumns = [testimonials.slice(0, reviewColumnSize), testimonials.slice(reviewColumnSize, reviewColumnSize * 2), testimonials.slice(reviewColumnSize * 2)];
   return <main><Hero/>
-    <section className="intro section-pad" id="intro"><div className="intro-showcase"><div className="intro-content"><h2>We design <em>thoughtful spaces</em> for people and place.</h2><div className="intro-aside"><p>A Practice Shaped by People and Place. Techno Plus Associates is an architecture practice established in 1990. We create functional and meaningful spaces through thoughtful design, blending creativity, context and a deep understanding of how people experience the built environment.</p><Link className="text-link" to="/about">Discover our practice <ArrowRight/></Link></div></div><div className="intro-image intro-project-image"><img src="/photos/official-projects/govardhana-3.jpg" alt="Dining veranda at Govardhana Samos Resort" loading="lazy"/><span>Spaces that connect people, place and purpose.</span></div></div></section>
+    <section className="intro section-pad" id="intro"><div className="intro-showcase"><div className="intro-content"><h2>Techno Plus Associates is an <em>architecture practice.</em></h2><div className="intro-aside"><p>A Practice Shaped by People and Place. Techno Plus Associates is an architecture practice established in 1990. We create functional and meaningful spaces through thoughtful design, blending creativity, context and a deep understanding of how people experience the built environment.</p><Link className="text-link" to="/about">Discover our practice <ArrowRight/></Link></div></div><div className="intro-image intro-project-image"><img src="https://res.cloudinary.com/vpi7w3h5/image/upload/v1796045359/technoplus-site-media/home/opuzd9ew5kvjcxpsxhgg.jpg" alt="Dining veranda at Govardhana Samos Resort" loading="lazy"/><span>Spaces that connect people, place and purpose.</span></div></div></section>
     <section className="home-featured-lookbook-section home-featured-static" id="projects" aria-labelledby="home-featured-title">
       <div className="home-featured-lookbook-heading"><span>Selected work · Techno Plus Associates</span><h2 id="home-featured-title">Featured Projects</h2></div>
       {featuredSheets.length > 0 && <FrostedFolderLookbook title="FEATURED PROJECTS" subtitle="Techno Plus Associates" line="Architecture · Kerala" footer="Open to explore selected work" wordmark="TECHNO+" sheets={featuredSheets} openLabel="Open project folder" closeLabel="Close project folder" tint="#c8ad7b" paper="#f3f1eb" background="#ffffff" openOnView sizeScale={1.3} height="clamp(500px, 76svh, 760px)" className="home-featured-lookbook"/>}
