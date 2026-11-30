@@ -402,3 +402,18 @@
 
   .home-hero-outline { font-size: 6.35vw; }
 }
+
+@media (max-width: 700px) {
+  .header.home-header .wordmark {
+    display: none !important;
+  }
+
+  .header.home-header .primary-nav {
+    top: max(14px, calc(env(safe-area-inset-top) + 8px));
+    right: auto;
+    left: 50%;
+    width: min(calc(100vw - 24px), 520px);
+    max-width: none;
+    transform: translateX(-50%);
+  }
+}

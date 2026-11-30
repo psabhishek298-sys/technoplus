@@ -8,11 +8,20 @@ export function ExpandableFeaturedProjects({ projects }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const selectedProject = selectedIndex === null ? null : projects[selectedIndex];
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 700px)');
     const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1025px)');
+    const update = () => setIsDesktop(query.matches);
     update();
     query.addEventListener?.('change', update);
     return () => query.removeEventListener?.('change', update);
@@ -46,10 +55,10 @@ export function ExpandableFeaturedProjects({ projects }) {
           type="button"
           aria-label={`View ${project.title}`}
           style={isMobile ? { flex: '0 0 82vw' } : { flex: 1 }}
-          animate={isMobile ? undefined : { flex: hoveredIndex === null ? 1 : isActive ? 2.25 : .72 }}
-          transition={{ duration: .48, ease: [.22, .7, .2, 1] }}
-          onMouseEnter={() => !isMobile && setHoveredIndex(index)}
-          onFocus={() => !isMobile && setHoveredIndex(index)}
+          animate={isDesktop ? { flex: hoveredIndex === null ? 1 : isActive ? 2.25 : .72 } : undefined}
+          transition={isDesktop ? { duration: .48, ease: [.22, .7, .2, 1] } : undefined}
+          onMouseEnter={() => isDesktop && setHoveredIndex(index)}
+          onFocus={() => isDesktop && setHoveredIndex(index)}
           onClick={() => setSelectedIndex(index)}
         >
           <img src={image} alt={`${project.title} architecture project`} loading={index < 2 ? 'eager' : 'lazy'} decoding="async"/>
@@ -68,9 +77,9 @@ export function ExpandableFeaturedProjects({ projects }) {
         role="dialog"
         aria-modal="true"
         aria-label={`${selectedProject.title} project image`}
-        initial={{ opacity: 0 }}
+        initial={isDesktop ? { opacity: 0 } : false}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={isDesktop ? { opacity: 0 } : undefined}
         onClick={() => setSelectedIndex(null)}
       >
         <button className="expandable-featured-close" type="button" aria-label="Close image viewer" onClick={() => setSelectedIndex(null)}><X size={25}/></button>
@@ -80,10 +89,10 @@ export function ExpandableFeaturedProjects({ projects }) {
             key={selectedIndex}
             src={selectedProject.coverImage || selectedProject.heroImage}
             alt={`${selectedProject.title} architecture project`}
-            initial={{ opacity: 0, scale: .98 }}
+            initial={isDesktop ? { opacity: 0, scale: .98 } : false}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: .98 }}
-            transition={{ duration: .24 }}
+            exit={isDesktop ? { opacity: 0, scale: .98 } : undefined}
+            transition={isDesktop ? { duration: .24 } : { duration: 0 }}
           />
           <div className="expandable-featured-lightbox-caption">
             <span><strong>{selectedProject.title}</strong><small>{[selectedProject.location, selectedProject.category, selectedProject.year].filter(Boolean).join(' · ')}</small></span>
