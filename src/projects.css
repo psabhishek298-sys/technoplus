@@ -246,3 +246,20 @@
 @media (max-width: 600px) {
   body.on-projects .header .brand-logo { filter: none; }
 }
+
+/* Keep every project category reachable without a sideways scrolling filter bar. */
+.work-index .projects-filter-row {
+  flex-wrap: wrap;
+  overflow: visible;
+  row-gap: 10px;
+}
+.work-index .projects-filter-row .filter-chip.selected::after {
+  bottom: 4px;
+  height: 1px;
+  background: #111;
+}
+@media (max-width: 600px) {
+  .work-index .projects-filter-scene { padding-bottom: 16px; }
+  .work-index .projects-filter-row { column-gap: 18px; row-gap: 11px; }
+  .work-index .projects-filter-row .filter-chip { font-size: 10px; }
+}

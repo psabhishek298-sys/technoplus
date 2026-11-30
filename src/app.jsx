@@ -195,6 +195,10 @@ function MotionEnhancer() {
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const selectors = 'main > section:not(.home-featured-static), .page-hero-copy, .page-hero-image, .project-card, .wall-card, .stat, .tourism-list span, .story-copy, .story-image, .gallery-grid figure, .contact-detail, .expertise-list a, .reviews-rating';
     const elements = Array.from(document.querySelectorAll(selectors));
+    if (pathname === '/projects') {
+      elements.forEach((element) => element.classList.add('motion-reveal', 'is-visible'));
+      return undefined;
+    }
     if (reduceMotion || !('IntersectionObserver' in window)) {
       elements.forEach((element) => element.classList.add('motion-reveal', 'is-visible'));
       return undefined;
