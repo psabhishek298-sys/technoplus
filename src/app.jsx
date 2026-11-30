@@ -4,6 +4,7 @@ import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } fr
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ClientLogoSection } from './components/ClientLogoSection.jsx';
 import { CinematicList } from './components/CinematicList.jsx';
+import { ExpandableFeaturedProjects } from './components/ExpandableFeaturedProjects.jsx';
 import { SiteContentProvider, useSiteContent } from './firebase/SiteContentContext.jsx';
 import { SEOHead } from './components/SEOHead.jsx';
 import './styles.css';
@@ -136,15 +137,7 @@ function HomePage() {
   const reviewColumns = [testimonials.slice(0, reviewColumnSize), testimonials.slice(reviewColumnSize, reviewColumnSize * 2), testimonials.slice(reviewColumnSize * 2)];
   return <main><Hero/>
     <section className="intro section-pad" id="intro"><div className="intro-showcase"><div className="intro-content"><h2>Techno Plus Associates is an <em>architecture practice.</em></h2><div className="intro-aside"><p>A Practice Shaped by People and Place. Techno Plus Associates is an architecture practice established in 1990. We create functional and meaningful spaces through thoughtful design, blending creativity, context and a deep understanding of how people experience the built environment.</p><Link className="text-link" to="/about">Discover our practice <ArrowRight/></Link></div></div><div className="intro-image intro-project-image"><img src="https://res.cloudinary.com/vpi7w3h5/image/upload/v1796045359/technoplus-site-media/home/opuzd9ew5kvjcxpsxhgg.jpg" alt="Dining veranda at Govardhana Samos Resort" loading="lazy"/><span>Spaces that connect people, place and purpose.</span></div></div></section>
-    <section className="home-featured section-pad home-featured-static" id="projects" aria-labelledby="home-featured-title">
-      <div className="home-featured-heading"><span>Selected work · Techno Plus Associates</span><h2 id="home-featured-title">Featured Projects</h2></div>
-      {featured.length > 0 && <div className="home-featured-grid">{featured.map((project, index) => <Link className="home-featured-card" to={`/projects/${project.slug}`} key={project.id || project.slug}>
-        <img src={project.coverImage || project.heroImage} alt={`${project.title} architecture project`} loading={index < 2 ? 'eager' : 'lazy'} decoding="async"/>
-        <h3>{project.title}</h3>
-        <small>{[project.location, project.category, project.year].filter(Boolean).join(' · ')}</small>
-      </Link>)}</div>}
-      <div className="home-featured-footer"><Link to="/projects">All projects <ArrowRight size={15}/></Link></div>
-    </section>
+    <ExpandableFeaturedProjects projects={featured}/>
     <section className="expertise section-pad" id="expertise"><div className="expertise-top"><span className="eyebrow"><span className="eyebrow-dot"/> {homeExpertiseSection.name}</span><h2>{homeExpertiseSection.heading}</h2><p>{homeExpertiseSection.description}</p></div><CinematicList items={homeExpertise.map((item, index) => ({ ...item, id: String(item.order || index + 1).padStart(2, '0'), src: item.src || item.image, to: '/projects' }))}/></section>
     <section className="reviews section-pad" aria-labelledby="reviews-title">
       <div className="reviews-heading">
@@ -188,7 +181,7 @@ function MotionEnhancer() {
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const selectors = 'main > section:not(.home-featured-static), .page-hero-copy, .page-hero-image, .project-card, .wall-card, .stat, .tourism-list span, .story-copy, .story-image, .gallery-grid figure, .contact-detail, .expertise-list a, .reviews-rating';
     const elements = Array.from(document.querySelectorAll(selectors));
-    if (pathname === '/projects') {
+    if (pathname === '/projects' || pathname === '/procedure') {
       elements.forEach((element) => element.classList.add('motion-reveal', 'is-visible'));
       return undefined;
     }

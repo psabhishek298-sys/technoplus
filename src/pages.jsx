@@ -119,29 +119,6 @@ export function ProcedurePage() {
     if (!cards.length) return undefined;
 
     const context = gsap.context(() => {
-      cards.forEach((card, index) => {
-        const photo = card.querySelector('.phase-photo');
-        const copy = card.querySelectorAll('.phase-copy > .eyebrow, .phase-copy h2, .phase-copy h3, .phase-copy > p, .phase-copy li');
-        const hiddenClip = card.classList.contains('reverse') ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
-
-        gsap.set(photo, { clipPath: hiddenClip });
-        gsap.set(copy, { autoAlpha: 0, y: 24 });
-
-        const reveal = gsap.timeline({
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 76%',
-            toggleActions: 'play none play reverse',
-            onEnter: () => { if (phaseCurrentRef.current) phaseCurrentRef.current.textContent = phases[index].n; },
-            onEnterBack: () => { if (phaseCurrentRef.current) phaseCurrentRef.current.textContent = phases[index].n; },
-          },
-        });
-
-        reveal
-          .to(photo, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'power3.inOut' })
-          .to(copy, { autoAlpha: 1, y: 0, duration: 0.62, stagger: 0.065, ease: 'power2.out' }, '-=0.55');
-      });
-
       gsap.set(progressFill, { scaleX: 0, transformOrigin: 'left center' });
       ScrollTrigger.create({
         trigger: phaseList,
