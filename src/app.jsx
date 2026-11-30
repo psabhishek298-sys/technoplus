@@ -80,10 +80,10 @@ function Hero() {
       </div>
       <div className="home-hero-composition" aria-label="Selected interior architecture projects">
         <figure className="home-hero-photo home-hero-photo-back" aria-hidden="true">
-          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580245/vsodvnegla4iktumpo03.jpg" alt="" loading="lazy" decoding="async"/>
+          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580244/k5p8zwaefiofcwgd8yvx.jpg" alt="" loading="lazy" decoding="async"/>
         </figure>
         <figure className="home-hero-photo home-hero-photo-main">
-          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580244/k5p8zwaefiofcwgd8yvx.jpg" alt="Double-height interior with a timber staircase" fetchPriority="high" decoding="async"/>
+          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580245/vsodvnegla4iktumpo03.jpg" alt="Selected interior architecture project" fetchPriority="high" decoding="async"/>
         </figure>
         <figure className="home-hero-photo home-hero-photo-detail">
           <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580254/pyq4wmqdhu510ecmgqww.jpg" alt="Warm dining interior with crafted timber details" loading="lazy" decoding="async"/>
