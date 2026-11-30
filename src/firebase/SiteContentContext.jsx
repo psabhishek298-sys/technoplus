@@ -5,6 +5,7 @@ import { GOOGLE_TESTIMONIALS } from '../data/testimonials.ts';
 import { DEFAULT_HOME_EXPERTISE_ITEMS, DEFAULT_HOME_EXPERTISE_SECTION } from '../data/homeExpertise.js';
 import { DEFAULT_ABOUT_TOURISM_ITEMS } from '../data/aboutTourism.js';
 import { DEFAULT_ABOUT_HERO } from '../data/aboutHero.js';
+import { DEFAULT_HOME_HERO } from '../data/homeHero.js';
 import { DEFAULT_CLIENTS } from '../data/clients.js';
 import { DEFAULT_PROCEDURE_INTRO } from '../data/procedurePage.js';
 import { firebaseReady } from './config.js';
@@ -20,6 +21,7 @@ export function SiteContentProvider({ children }) {
   const [homeExpertiseSection, setHomeExpertiseSection] = useState(DEFAULT_HOME_EXPERTISE_SECTION);
   const [aboutTourism, setAboutTourism] = useState(firebaseReady ? [] : DEFAULT_ABOUT_TOURISM_ITEMS);
   const [aboutHero, setAboutHero] = useState(DEFAULT_ABOUT_HERO);
+  const [homeHero, setHomeHero] = useState(DEFAULT_HOME_HERO);
   const [procedurePublished, setProcedurePublished] = useState(true);
   const [procedureIntro, setProcedureIntro] = useState(DEFAULT_PROCEDURE_INTRO);
   const [sitePagesLoaded, setSitePagesLoaded] = useState(!firebaseReady);
@@ -44,6 +46,9 @@ export function SiteContentProvider({ children }) {
         subscribeSectionSettings('aboutHero', (settings) => {
           if (settings?.backgroundImage) setAboutHero({ ...DEFAULT_ABOUT_HERO, ...settings });
         }, (error) => console.warn('Could not load About hero settings:', error)),
+        subscribeSectionSettings('homeHero', (settings) => {
+          if (settings) setHomeHero({ ...DEFAULT_HOME_HERO, ...settings });
+        }, (error) => console.warn('Could not load Home hero settings:', error)),
         subscribeSectionSettings('sitePages', (settings) => {
           setProcedurePublished(settings?.procedurePublished !== false);
           setProcedureIntro(settings?.procedureIntro || DEFAULT_PROCEDURE_INTRO);
@@ -60,7 +65,7 @@ export function SiteContentProvider({ children }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ projects, categories, clients, testimonials, homeExpertise, homeExpertiseSection, aboutTourism, aboutHero, procedurePublished, procedureIntro, sitePagesLoaded }), [projects, categories, clients, testimonials, homeExpertise, homeExpertiseSection, aboutTourism, aboutHero, procedurePublished, procedureIntro, sitePagesLoaded]);
+  const value = useMemo(() => ({ projects, categories, clients, testimonials, homeExpertise, homeExpertiseSection, aboutTourism, aboutHero, homeHero, procedurePublished, procedureIntro, sitePagesLoaded }), [projects, categories, clients, testimonials, homeExpertise, homeExpertiseSection, aboutTourism, aboutHero, homeHero, procedurePublished, procedureIntro, sitePagesLoaded]);
   return <SiteContentContext.Provider value={value}>{children}</SiteContentContext.Provider>;
 }
 

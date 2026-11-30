@@ -15,6 +15,8 @@ service cloud.firestore {
     // published, order, createdAt, updatedAt.
     // aboutTourism: name, location, description, secure Cloudinary photo URL,
     // published, order, createdAt, updatedAt.
+    // siteSections/homeHero: mainImage, sideImage, detailImage, published,
+    // createdAt, updatedAt. All image binaries live in Cloudinary.
     // siteSections/homeExpertise: name, heading, description, published,
     // createdAt, updatedAt.
     // siteSections/aboutTourismSeed: internal one-time defaults marker.
@@ -162,6 +164,20 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function validHomeHeroSection(data) {
+      return only(data, ['mainImage', 'sideImage', 'detailImage', 'published', 'createdAt', 'updatedAt'])
+        && required(data, ['mainImage', 'sideImage', 'detailImage', 'published', 'createdAt', 'updatedAt'])
+        && boundedString(data, 'mainImage', 1, 700)
+        && data.mainImage.matches('^https://res[.]cloudinary[.]com/.*')
+        && boundedString(data, 'sideImage', 1, 700)
+        && data.sideImage.matches('^https://res[.]cloudinary[.]com/.*')
+        && boundedString(data, 'detailImage', 1, 700)
+        && data.detailImage.matches('^https://res[.]cloudinary[.]com/.*')
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function validAboutTourism(data) {
       return only(data, ['name', 'location', 'description', 'src', 'published', 'order', 'createdAt', 'updatedAt'])
         && required(data, ['name', 'location', 'description', 'src', 'published', 'order', 'createdAt', 'updatedAt'])
@@ -276,17 +292,23 @@ service cloud.firestore {
       // drafts remain private; only admins or published docs can be read.
       allow get: if (sectionId == 'homeExpertise' && (resource == null || isAdmin() || resource.data.published == true))
         || (sectionId == 'aboutHero' && (resource == null || isAdmin() || resource.data.published == true))
+        || (sectionId == 'homeHero' && (resource == null || isAdmin() || resource.data.published == true))
         || sectionId == 'sitePages'
         || (sectionId == 'aboutTourismSeed' && isAdmin());
       allow list: if isAdmin();
       allow create: if isAdmin()
         && ((sectionId == 'homeExpertise' && validHomeExpertiseSection(request.resource.data))
           || (sectionId == 'aboutHero' && validAboutHeroSection(request.resource.data))
+          || (sectionId == 'homeHero' && validHomeHeroSection(request.resource.data)
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.updatedAt == request.time)
           || (sectionId == 'sitePages' && validSitePages(request.resource.data))
           || (sectionId == 'aboutTourismSeed' && validAboutTourismSeed(request.resource.data)));
       allow update: if isAdmin()
         && ((sectionId == 'homeExpertise' && validHomeExpertiseSection(request.resource.data))
           || (sectionId == 'aboutHero' && validAboutHeroSection(request.resource.data))
+          || (sectionId == 'homeHero' && validHomeHeroSection(request.resource.data)
+            && request.resource.data.updatedAt == request.time)
           || (sectionId == 'sitePages' && validSitePages(request.resource.data))
           || (sectionId == 'aboutTourismSeed' && validAboutTourismSeed(request.resource.data)))
         && request.resource.data.createdAt == resource.data.createdAt;

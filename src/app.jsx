@@ -72,6 +72,7 @@ function Header({ loading }) {
 }
 
 function Hero() {
+  const { homeHero } = useSiteContent();
   return <section className="home-hero" id="home" aria-labelledby="home-hero-title">
     <div className="home-hero-inner">
       <div className="home-hero-copy">
@@ -80,13 +81,13 @@ function Hero() {
       </div>
       <div className="home-hero-composition" aria-label="Selected architectural projects">
         <figure className="home-hero-photo home-hero-photo-back" aria-hidden="true">
-          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580248/qm8edblvmlrhvyitq7bg.jpg" alt="" loading="lazy" decoding="async"/>
+          <img src={homeHero.sideImage} alt="" loading="lazy" decoding="async"/>
         </figure>
         <figure className="home-hero-photo home-hero-photo-main">
-          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580248/mnlbp66znd3qtodsvzwq.jpg" alt="Bright exterior view of Mr. Satheeshan's Residence" fetchPriority="high" decoding="async"/>
+          <img src={homeHero.mainImage} alt="Bright exterior architecture project" fetchPriority="high" decoding="async"/>
         </figure>
         <figure className="home-hero-photo home-hero-photo-detail">
-          <img src="https://res.cloudinary.com/vpi7w3h5/image/upload/f_auto,q_auto/v1792580246/rifzdrpkyjnbk9o5ltbn.jpg" alt="Exterior landscape and architecture at Govardhana Samos Resort" loading="lazy" decoding="async"/>
+          <img src={homeHero.detailImage} alt="Architecture and landscape project" loading="lazy" decoding="async"/>
         </figure>
       </div>
     </div>

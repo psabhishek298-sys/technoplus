@@ -4,9 +4,10 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { getDoc } from 'firebase/firestore';
 import { ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, Building2, FolderKanban, GripVertical, LogOut, MessageSquareQuote, Plus, Search, ShieldCheck, Trash2, Users, X } from 'lucide-react';
 import { auth, db, firebaseReady } from '../firebase/client.js';
-import { docRef, ensureAboutHeroDefaults, ensureAboutTourismDefaults, ensureHomeExpertiseDefaults, importCurrentSiteContent, markInquiryStatus, removeContent, saveContent, saveContentOrder, saveProcedurePageVisibility, saveSectionSettings, subscribeAdminContent, subscribeSectionSettings, syncClientLogosFromFolder } from '../firebase/content.js';
+import { docRef, ensureAboutHeroDefaults, ensureAboutTourismDefaults, ensureHomeExpertiseDefaults, importCurrentSiteContent, markInquiryStatus, removeContent, saveContent, saveContentOrder, saveHomeHeroSettings, saveProcedurePageVisibility, saveSectionSettings, subscribeAdminContent, subscribeSectionSettings, syncClientLogosFromFolder } from '../firebase/content.js';
 import { DEFAULT_HOME_EXPERTISE_SECTION } from '../data/homeExpertise.js';
 import { DEFAULT_ABOUT_HERO } from '../data/aboutHero.js';
+import { DEFAULT_HOME_HERO } from '../data/homeHero.js';
 import { DEFAULT_CLIENTS } from '../data/clients.js';
 import { DEFAULT_PROCEDURE_INTRO } from '../data/procedurePage.js';
 import { useSiteContent } from '../firebase/SiteContentContext.jsx';
@@ -78,6 +79,7 @@ export default function AdminPage() {
   const [notice, setNotice] = useState('');
   const [sectionSettings, setSectionSettings] = useState(DEFAULT_HOME_EXPERTISE_SECTION);
   const [aboutHeroSettings, setAboutHeroSettings] = useState(DEFAULT_ABOUT_HERO);
+  const [homeHeroSettings, setHomeHeroSettings] = useState(DEFAULT_HOME_HERO);
   const [procedurePublished, setProcedurePublished] = useState(true);
   const [procedureIntro, setProcedureIntro] = useState(DEFAULT_PROCEDURE_INTRO);
   const [draggedRecordId, setDraggedRecordId] = useState('');
@@ -127,11 +129,14 @@ export default function AdminPage() {
     const aboutHeroStop = subscribeSectionSettings('aboutHero', (settings) => {
       if (settings) setAboutHeroSettings({ ...DEFAULT_ABOUT_HERO, ...settings });
     }, (error) => setNotice(error.message || 'Could not load About hero settings.'));
+    const homeHeroStop = subscribeSectionSettings('homeHero', (settings) => {
+      if (settings) setHomeHeroSettings({ ...DEFAULT_HOME_HERO, ...settings });
+    }, (error) => setNotice(error.message || 'Could not load Home hero images.'));
     const sitePagesStop = subscribeSectionSettings('sitePages', (settings) => {
       setProcedurePublished(settings?.procedurePublished !== false);
       setProcedureIntro(settings?.procedureIntro || DEFAULT_PROCEDURE_INTRO);
     }, (error) => setNotice(error.message || 'Could not load website page settings.'));
-    return () => { unsubscribe.forEach((stop) => stop()); settingsStop(); aboutHeroStop(); sitePagesStop(); };
+    return () => { unsubscribe.forEach((stop) => stop()); settingsStop(); aboutHeroStop(); homeHeroStop(); sitePagesStop(); };
   }, [authState]);
 
   useEffect(() => {
@@ -297,6 +302,26 @@ export default function AdminPage() {
     }
   };
 
+  const handleSaveHomeHero = async (event) => {
+    event.preventDefault();
+    if (![homeHeroSettings.mainImage, homeHeroSettings.sideImage, homeHeroSettings.detailImage].every(Boolean)) {
+      setNotice('Choose one image for each hero frame before saving.');
+      return;
+    }
+    setBusy(true);
+    setNotice('');
+    try {
+      await saveHomeHeroSettings(homeHeroSettings);
+      setNotice('Homepage hero photos saved. They are cropped to the existing frames.');
+    } catch (error) {
+      setNotice(error.code === 'permission-denied'
+        ? 'Firebase rejected this save. Deploy the updated Firestore rules to enable Home Hero image settings.'
+        : error.message || 'Could not save the homepage hero photos.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleSavePageVisibility = async (event) => {
     event.preventDefault();
     setBusy(true);
@@ -412,6 +437,7 @@ export default function AdminPage() {
       <div className="admin-content"><div className="admin-page-title"><div><span className="admin-eyebrow">{activeTab === 'overview' ? 'STUDIO OVERVIEW' : 'CONTENT MANAGEMENT'}</span><h1>{activeTab === 'overview' ? <>Good day<span>.</span></> : <>{TABS.find((tab) => tab.id === activeTab)?.label}<span>.</span></>}</h1><p>{activeTab === 'overview' ? 'Your website content at a glance.' : `Manage ${TABS.find((tab) => tab.id === activeTab)?.label.toLowerCase()} published across your website.`}</p></div><div className="admin-page-title-actions">{activeTab === 'clients' && <button className="admin-secondary" onClick={handleSyncClientLogos} disabled={busy}>{busy ? 'Syncing logos…' : 'Add / refresh folder logos'}</button>}{activeTab !== 'overview' && activeTab !== 'inquiries' && <button className="admin-primary admin-add" onClick={() => { setFormError(''); setEditing(newRecord()); }}><Plus size={17}/> Add {activeTab === 'projects' ? 'project' : activeTab === 'categories' ? 'category' : activeTab === 'clients' ? 'client logo' : activeTab === 'homeExpertise' ? 'service' : activeTab === 'aboutTourism' ? 'destination' : 'testimonial'}</button>}</div></div>
         {activeTab === 'overview' && <div className="admin-overview">{TABS.map(({ id, label, icon: Icon }) => <button key={id} className="" onClick={() => { setActiveTab(id); setSearch(''); }}><span><Icon size={17}/>{label}</span><strong>{records[id].length}</strong></button>)}</div>}
         {activeTab === 'overview' && <form className="admin-section-settings" onSubmit={handleSavePageVisibility}><div className="admin-section-settings-heading"><div><strong>Website pages</strong><p>Choose whether visitors can see the Our Process page and its navigation links.</p></div><button className="admin-primary" disabled={busy}>{busy ? 'Saving…' : 'Save page settings'}</button></div><div className="admin-fields"><label className="checkbox-field"><input type="checkbox" checked={procedurePublished} onChange={(event) => setProcedurePublished(event.target.checked)}/><span>Show Our Process page<small>{procedurePublished ? 'The page and its links are visible on the website.' : 'The page and its links are hidden from visitors.'}</small></span></label><label className="span-2">Procedure introduction<textarea value={procedureIntro} onChange={(event) => setProcedureIntro(event.target.value)} rows={4} maxLength={1200} required/></label></div></form>}
+        {activeTab === 'overview' && <form className="admin-section-settings admin-home-hero-settings" onSubmit={handleSaveHomeHero}><div className="admin-section-settings-heading"><div><strong>Homepage hero photos</strong><p>Upload or replace each photo. Preview shows how they fit the fixed hero frames; images are cropped automatically to fill each frame.</p></div><button className="admin-primary" disabled={busy}>{busy ? 'Saving…' : 'Save hero photos'}</button></div><div className="admin-home-hero-layout"><div className="admin-home-hero-preview" aria-label="Preview of the homepage hero photo template"><div className="admin-home-hero-preview-main"><img src={homeHeroSettings.mainImage} alt="Main center crop preview"/></div><div className="admin-home-hero-preview-side"><img src={homeHeroSettings.sideImage} alt="Right-side crop preview"/></div><div className="admin-home-hero-preview-detail"><img src={homeHeroSettings.detailImage} alt="Small overlay crop preview"/></div></div><div className="admin-home-hero-uploaders"><CloudinaryImageField label="Main center photo · portrait crop" value={homeHeroSettings.mainImage || ''} onChange={(value) => setHomeHeroSettings((current) => ({ ...current, mainImage: value }))}/><CloudinaryImageField label="Right-side photo" value={homeHeroSettings.sideImage || ''} onChange={(value) => setHomeHeroSettings((current) => ({ ...current, sideImage: value }))}/><CloudinaryImageField label="Small overlay photo" value={homeHeroSettings.detailImage || ''} onChange={(value) => setHomeHeroSettings((current) => ({ ...current, detailImage: value }))}/></div></div></form>}
         {activeTab === 'overview' && authState === 'admin' && <div className="admin-import"><div><strong>Sync website content</strong><p>Add any missing projects, categories and testimonials from the current site to Firebase. Existing records are kept; future edits from here publish to the website.</p></div><button onClick={handleImport} disabled={busy}>{busy ? 'Syncing…' : 'Sync missing content'}</button></div>}
         {notice && <div className="admin-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15}/></button></div>}
         {activeTab !== 'overview' && <><div className="admin-list-heading"><div><h2>{TABS.find((tab) => tab.id === activeTab)?.label}</h2><p>{activeTab === 'inquiries' ? 'Private contact messages. Only approved admins can read them.' : activeTab === 'homeExpertise' ? 'Edit the homepage section and manage its service cards.' : activeTab === 'aboutTourism' ? 'Manage the destinations shown in the About page tourism section.' : 'Only published records appear on the public website.'}</p></div><label className="admin-search"><Search size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${activeTab}…`}/></label></div>
