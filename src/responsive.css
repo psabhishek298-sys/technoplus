@@ -216,7 +216,7 @@ iframe {
 
   .home-featured-card h3 {
     margin-top: 9px;
-    font-size: clamp(13px, 3.6vw, 16px);
+    font-size: clamp(16px, 4.32vw, 19.2px);
     line-height: 1.4;
   }
 
