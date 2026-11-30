@@ -14,3 +14,19 @@
 #root .expanding-card-title {
   font-family: 'CityBlueprint', sans-serif !important;
 }
+
+/* Match public page display headings to the site's “Spaces shaped with purpose” scale. */
+#root main:not(.admin-page) :is(h1, h2):not(#home-hero-title):not(.page-hero h1):not(.detail-title h1):not(.contact-form-offline h2):not(.contact-map-heading h2),
+#root main:not(.admin-page) .contact-title,
+#root main:not(.admin-page) .process-intro > p {
+  font-size: clamp(39px, 5.55vw, 75px) !important;
+}
+
+@media (max-width: 700px) {
+  #root main:not(.admin-page) :is(h1, h2):not(#home-hero-title):not(.page-hero h1):not(.detail-title h1):not(.contact-form-offline h2):not(.contact-map-heading h2),
+  #root main:not(.admin-page) .contact-title,
+  #root main:not(.admin-page) .process-intro > p {
+    font-size: clamp(28.5px, 7.5vw, 49.5px) !important;
+  }
+}
+
