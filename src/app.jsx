@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ClientLogoSection } from './components/ClientLogoSection.jsx';
-import { FrostedFolderLookbook } from './components/ui/frosted-folder-lookbook.tsx';
 import { CinematicList } from './components/CinematicList.jsx';
 import { SiteContentProvider, useSiteContent } from './firebase/SiteContentContext.jsx';
 import { SEOHead } from './components/SEOHead.jsx';
@@ -132,22 +131,18 @@ function ArchitecturalSketch() {
 function HomePage() {
   const { projects, testimonials, homeExpertise, homeExpertiseSection } = useSiteContent();
   const featured = projects.filter(p => p.featured && (p.coverImage || p.heroImage)).slice(0, 4);
-  const featuredSheets = featured.map((project, index) => ({
-    image: project.coverImage || project.heroImage,
-    alt: `${project.title} architecture project`,
-    code: String(index + 1).padStart(2, '0'),
-    title: project.title,
-    detail: [project.location, project.category, project.year].filter(Boolean).join(' · '),
-    href: `/projects/${project.slug}`,
-  }));
   const reviewColumnSize = Math.ceil(testimonials.length / 3);
   const reviewColumns = [testimonials.slice(0, reviewColumnSize), testimonials.slice(reviewColumnSize, reviewColumnSize * 2), testimonials.slice(reviewColumnSize * 2)];
   return <main><Hero/>
     <section className="intro section-pad" id="intro"><div className="intro-showcase"><div className="intro-content"><h2>Techno Plus Associates is an <em>architecture practice.</em></h2><div className="intro-aside"><p>A Practice Shaped by People and Place. Techno Plus Associates is an architecture practice established in 1990. We create functional and meaningful spaces through thoughtful design, blending creativity, context and a deep understanding of how people experience the built environment.</p><Link className="text-link" to="/about">Discover our practice <ArrowRight/></Link></div></div><div className="intro-image intro-project-image"><img src="https://res.cloudinary.com/vpi7w3h5/image/upload/v1796045359/technoplus-site-media/home/opuzd9ew5kvjcxpsxhgg.jpg" alt="Dining veranda at Govardhana Samos Resort" loading="lazy"/><span>Spaces that connect people, place and purpose.</span></div></div></section>
-    <section className="home-featured-lookbook-section home-featured-static" id="projects" aria-labelledby="home-featured-title">
-      <div className="home-featured-lookbook-heading"><span>Selected work · Techno Plus Associates</span><h2 id="home-featured-title">Featured Projects</h2></div>
-      {featuredSheets.length > 0 && <FrostedFolderLookbook title="FEATURED PROJECTS" subtitle="Techno Plus Associates" line="Architecture · Kerala" footer="Open to explore selected work" wordmark="TECHNO+" sheets={featuredSheets} openLabel="Open project folder" closeLabel="Close project folder" tint="#c8ad7b" paper="#f3f1eb" background="#ffffff" openOnView sizeScale={1.3} height="clamp(500px, 76svh, 760px)" className="home-featured-lookbook"/>}
-      <div className="home-featured-lookbook-footer"><Link to="/projects">All projects <ArrowRight size={15}/></Link></div>
+    <section className="home-featured section-pad home-featured-static" id="projects" aria-labelledby="home-featured-title">
+      <div className="home-featured-heading"><span>Selected work · Techno Plus Associates</span><h2 id="home-featured-title">Featured Projects</h2></div>
+      {featured.length > 0 && <div className="home-featured-grid">{featured.map((project, index) => <Link className="home-featured-card" to={`/projects/${project.slug}`} key={project.id || project.slug}>
+        <img src={project.coverImage || project.heroImage} alt={`${project.title} architecture project`} loading={index < 2 ? 'eager' : 'lazy'} decoding="async"/>
+        <h3>{project.title}</h3>
+        <small>{[project.location, project.category, project.year].filter(Boolean).join(' · ')}</small>
+      </Link>)}</div>}
+      <div className="home-featured-footer"><Link to="/projects">All projects <ArrowRight size={15}/></Link></div>
     </section>
     <section className="expertise section-pad" id="expertise"><div className="expertise-top"><span className="eyebrow"><span className="eyebrow-dot"/> {homeExpertiseSection.name}</span><h2>{homeExpertiseSection.heading}</h2><p>{homeExpertiseSection.description}</p></div><CinematicList items={homeExpertise.map((item, index) => ({ ...item, id: String(item.order || index + 1).padStart(2, '0'), src: item.src || item.image, to: '/projects' }))}/></section>
     <section className="reviews section-pad" aria-labelledby="reviews-title">

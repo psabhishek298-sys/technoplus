@@ -16,6 +16,9 @@ main h1,main h2,main .contact-title,main .projects-landing-caption strong,main .
 .home-featured-card{display:block;min-width:0;overflow:hidden}
 .home-featured-card img{width:100%;aspect-ratio:.72;object-fit:cover;transition:transform .5s ease}
 .home-featured-card:hover img{transform:scale(1.025)}
+.home-featured-card{color:#171717;text-decoration:none}
+.home-featured-card h3{font:600 13px/1.35 'DM Sans',sans-serif;letter-spacing:0}
+.home-featured-card small{display:block;margin-top:4px;color:#4d4d4d;font:400 10px/1.5 'DM Sans',sans-serif;letter-spacing:.02em}
 .home-featured-footer{display:flex;justify-content:flex-end;margin-top:12px}
 .home-featured-footer a{display:flex;align-items:center;gap:5px;font-size:9px;text-transform:uppercase;letter-spacing:.06em}
 .expertise.has-background-image{background-size:cover}
