@@ -53,7 +53,7 @@ function Header({ loading }) {
   if (pathname === '/admin') return null;
   const logoSource = `/techno-logo.svg?animation=${loading ? 'loading' : 'hero'}-${encodeURIComponent(pathname)}`;
   const lightHeader = pathname === '/' || (pathname.startsWith('/projects/') && pathname !== '/projects');
-  const whiteLogo = pathname === '/about' || pathname === '/procedure' || pathname.startsWith('/projects/');
+  const whiteLogo = pathname === '/about' || pathname === '/procedure' || pathname === '/projects' || pathname.startsWith('/projects/');
   const navItems = [
     { label: 'Home', to: '/' },
     { label: 'Projects', to: '/projects' },
@@ -77,7 +77,7 @@ function Hero() {
   return <section className="home-hero" id="home" aria-labelledby="home-hero-title">
     <div className="home-hero-inner">
       <div className="home-hero-copy">
-        <h1 id="home-hero-title">Technoplus<br/><span className="home-hero-heading-second"><i aria-hidden="true">✳</i> Associates</span></h1>
+        <h1 id="home-hero-title" className="home-hero-brand-image"><img src="/techno-logo.svg" alt="Techno Plus Associates"/></h1>
         <div className="home-hero-meta"><span>Architecture · Planning · Interiors</span><i/><span>Est. 1990</span></div>
       </div>
       <div className="home-hero-composition" aria-label="Selected architectural projects">

@@ -291,3 +291,41 @@
   .work-index .projects-filter-row { column-gap: 18px; row-gap: 11px; }
   .work-index .projects-filter-row .filter-chip { font-size: 10px; }
 }
+
+/* Projects index hero uses an existing project image as a full-bleed page opener. */
+.work-index .projects-page-hero {
+  min-height: clamp(560px, 82svh, 900px);
+  align-items: flex-end;
+  padding: clamp(150px, 18vh, 205px) var(--gutter) 28px;
+  background-color: #242522;
+  background-size: cover;
+  background-position: center 64%;
+}
+.work-index .projects-page-hero .page-hero-copy {
+  width: min(74%, 900px);
+  color: #fff;
+}
+.work-index .projects-page-hero .page-hero-copy .eyebrow,
+.work-index .projects-page-hero .page-hero-copy h1,
+.work-index .projects-page-hero .page-hero-copy h1 em,
+.work-index .projects-page-hero .page-hero-copy > p {
+  color: #fff;
+}
+.work-index .projects-page-hero .page-hero-copy .eyebrow-dot { background: #fff; }
+.work-index .projects-page-hero .page-hero-copy h1 {
+  max-width: 880px;
+  font-size: clamp(76px, 11vw, 146px);
+  line-height: .9;
+  margin-bottom: 0;
+}
+.work-index .projects-page-hero .page-hero-copy > p { max-width: 460px; }
+@media (max-width: 700px) {
+  .work-index .projects-page-hero {
+    min-height: min(82svh, 760px);
+    padding: max(150px, calc(env(safe-area-inset-top) + 132px)) 20px 18px;
+    background-position: 55% 64%;
+  }
+  .work-index .projects-page-hero .page-hero-copy { width: 100%; }
+  .work-index .projects-page-hero .page-hero-copy h1 { font-size: clamp(68px, 17vw, 104px); }
+  .work-index .projects-page-hero .page-hero-copy > p { max-width: 340px; }
+}

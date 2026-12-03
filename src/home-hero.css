@@ -13,6 +13,12 @@
   margin-top: 18px;
 }
 
+@media (min-width: 821px) {
+  .header.home-header .wordmark {
+    display: none;
+  }
+}
+
 .header.home-header .brand-logo {
   width: 122px;
   height: 138px;
@@ -163,10 +169,10 @@
 
 .home-hero-photo-detail {
   z-index: 3;
-  top: 52.8%;
-  left: 0;
-  width: 30.8%;
-  height: 38.2%;
+  top: 47%;
+  left: -4.6%;
+  width: 40%;
+  height: 49.7%;
   animation: home-hero-image-in .85s cubic-bezier(.2,.7,.2,1) .28s both;
 }
 
@@ -223,6 +229,21 @@
 
 .home-hero-baseline > span:last-child {
   text-align: right;
+}
+
+.home-hero-brand-image {
+  display: flex;
+  width: 270px;
+  height: 318px;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.home-hero-brand-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .home-hero-outline {
@@ -299,6 +320,12 @@
     line-height: .99;
   }
 
+  #root .home-hero h1.home-hero-brand-image {
+    width: 152px;
+    height: 180px;
+    margin: 0 0 14px;
+  }
+
   #root .home-hero-summary {
     max-width: 340px;
     font-size: 12px;
@@ -333,10 +360,10 @@
   }
 
   .home-hero-photo-detail {
-    top: 52.8%;
-    left: 0;
-    width: 30.8%;
-    height: 38.2%;
+    top: 47%;
+    left: -4.6%;
+    width: 40%;
+    height: 49.7%;
   }
 
   .home-hero-photo-back {
