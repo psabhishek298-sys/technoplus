@@ -1,8 +1,6 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Building2, ChevronLeft, ChevronRight, House, Hotel, Landmark, Mail, MapPin, MessageCircle, MessageSquare, Phone, Trees, UserRound, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatedStat } from './components/AnimatedStat.jsx';
 import { ClientLogoSection } from './components/ClientLogoSection.jsx';
 import { CinematicList } from './components/CinematicList.jsx';
@@ -10,8 +8,6 @@ import { useSiteContent } from './firebase/SiteContentContext.jsx';
 import { firebaseReady } from './firebase/client.js';
 import { submitInquiry } from './firebase/content.js';
 import './projects.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 function PageHero({ kicker, title, accent, description, image, backgroundImage, backgroundOverlay = true, imageAlt, className = '' }) {
   const backgroundStyle = backgroundImage ? { backgroundImage: `${backgroundOverlay ? 'linear-gradient(90deg, rgba(20, 20, 19, .76), rgba(20, 20, 19, .32)), ' : ''}url("${backgroundImage}")` } : undefined;
@@ -81,11 +77,11 @@ export function ProjectDetailPage() {
 }
 
 export function AboutPage() {
-  const { aboutTourism, aboutHero } = useSiteContent();
+  const { aboutTourism, aboutHero, projects } = useSiteContent();
   return <main className="subpage"><PageHero kicker="About Techno Plus" title="We design" accent="with purpose." description="Techno Plus Associates is an architecture practice established in 1990, creating thoughtful spaces that bring people, place and nature together." backgroundImage={aboutHero.backgroundImage} className="about-page-hero"/>
     <section className="story-section section-pad" id="story"><div className="story-copy"><span className="eyebrow"><span className="eyebrow-dot"/> Our story</span><h2>An enduring practice.<br/>An evolving perspective.</h2><p>Techno Plus Associates was founded by Mr. Vijayakumar in 1990, with a commitment to thoughtful design and meaningful architecture. Over the decades, the practice has grown through a diverse range of commercial, institutional, hospitality and public projects, building a strong foundation of experience and professional expertise.</p><p>Aravind, Principal Architect, joined the practice in 2017, bringing a contemporary perspective and a fresh approach to design. His vision further expanded the practice’s approach, bringing architecture, interiors and landscape together as an integrated design process.</p><p>Building on the experience and values established over the years, the practice continues to evolve through creative thinking, collaborative design and a deep understanding of people, place and purpose.</p></div><figure className="story-image"><img src="https://res.cloudinary.com/vpi7w3h5/image/upload/v1796045447/technoplus-site-media/photos/hhpdsdarqsqwp7dwlpgp.png" alt="Stone entry steps and planted courtyard" loading="lazy"/></figure></section>
     <section className="stats section-pad about-stats"><div className="stats-intro"><span className="eyebrow"><span className="eyebrow-dot"/> Our impact in numbers</span><h2>Experience<br/><em>built over time.</em></h2></div><div className="stats-list"><AnimatedStat value={35} label="Years of practice"/><AnimatedStat value={300} label="Built projects"/><AnimatedStat value={15} label="Years empanelled with Kerala Tourism"/><AnimatedStat value={15} label="Tourism destination projects"/></div></section>
-    <section className="tourism-section section-pad"><div><span className="eyebrow"><span className="eyebrow-dot"/> Kerala Tourism</span><h2>Shaping destinations.<br/><em>Creating experiences.</em></h2><p>With over ten years as an empanelled architectural practice with Kerala Tourism, Techno Plus Associates has contributed to more than 15 tourism destination projects across Kerala, shaping places that celebrate their surroundings and create meaningful visitor experiences.</p></div><CinematicList className="cinematic-list--tourism" items={aboutTourism.map((item, index) => ({ ...item, id: String(item.order || index + 1).padStart(2, '0'), title: item.name || item.title, alt: item.name || item.title, to: '/projects' }))}/></section>
+    <section className="tourism-section section-pad"><div><span className="eyebrow"><span className="eyebrow-dot"/> Kerala Tourism</span><h2>Shaping destinations.<br/><em>Creating experiences.</em></h2><p>With over ten years as an empanelled architectural practice with Kerala Tourism, Techno Plus Associates has contributed to more than 15 tourism destination projects across Kerala, shaping places that celebrate their surroundings and create meaningful visitor experiences.</p></div><CinematicList className="cinematic-list--tourism" items={aboutTourism.map((item, index) => { const linkedProject = projects.find((project) => project.id === item.projectId); return { ...item, id: String(item.order || index + 1).padStart(2, '0'), title: item.name || item.title, alt: item.name || item.title, to: linkedProject?.slug ? `/projects/${linkedProject.slug}` : '/projects' }; })}/></section>
     <ClientLogoSection/>
   </main>;
 }
@@ -100,39 +96,7 @@ const phases = [
 
 export function ProcedurePage() {
   const { procedureIntro } = useSiteContent();
-  const phaseListRef = useRef(null);
-  const phaseCurrentRef = useRef(null);
-  const phaseProgressRef = useRef(null);
-  const phaseProgressTrackRef = useRef(null);
-
-  useLayoutEffect(() => {
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const phaseList = phaseListRef.current;
-    if (!phaseList || reduceMotion) return undefined;
-
-    const cards = Array.from(phaseList.querySelectorAll('.phase-card'));
-    const progressFill = phaseProgressRef.current;
-    const progressTrack = phaseProgressTrackRef.current;
-    if (!cards.length) return undefined;
-
-    const context = gsap.context(() => {
-      gsap.set(progressFill, { scaleX: 0, transformOrigin: 'left center' });
-      ScrollTrigger.create({
-        trigger: phaseList,
-        start: 'top 78%',
-        end: 'bottom 48%',
-        onUpdate: ({ progress }) => {
-          const active = Math.min(cards.length - 1, Math.floor(progress * cards.length));
-          if (phaseCurrentRef.current) phaseCurrentRef.current.textContent = phases[active].n;
-          progressTrack?.setAttribute('aria-valuenow', String(active + 1));
-          gsap.set(progressFill, { scaleX: progress });
-        },
-      });
-    }, phaseList);
-
-    return () => context.revert();
-  }, []);
-  return <main className="subpage"><PageHero kicker="Our procedure" title="From idea" accent="to space." description="Our structured five-phase procedure bridges creative thinking with practical coordination through construction." backgroundImage="/photos/process-page-hero.jpg" className="process-page-hero"/><section className="process-intro section-pad"><span className="eyebrow"><span className="eyebrow-dot"/> 5-phase architectural journey</span><p>{procedureIntro}</p></section><section className="phase-list section-pad" ref={phaseListRef}><div className="phase-progress"><span ref={phaseCurrentRef}>01</span><div className="phase-progress-track" ref={phaseProgressTrackRef} role="progressbar" aria-label="Procedure progress" aria-valuemin="1" aria-valuemax={phases.length} aria-valuenow="1"><i ref={phaseProgressRef}/></div><span>{phases[phases.length - 1].n}</span></div>{phases.map((phase,i) => <article className={`phase-card ${i%2 ? 'reverse' : ''}`} key={phase.n}><div className="phase-photo"><img src={phase.image} alt={`${phase.title} phase`} loading="lazy"/></div><div className="phase-copy"><span className="eyebrow"><span className="eyebrow-dot"/> Phase {phase.n}</span><h2>{phase.title}</h2><h3>{phase.subtitle}</h3><p>{phase.desc}</p><ul>{phase.points.map(point => <li key={point}>{point}</li>)}</ul></div></article>)}</section><section className="next-step section-pad"><span className="eyebrow"><span className="eyebrow-dot"/> Ready to begin?</span><Link to="/contact" className="contact-title">Tell us<br/><em>what you imagine.</em><ArrowUpRight/></Link></section></main>;
+  return <main className="subpage"><PageHero kicker="Our procedure" title="From idea" accent="to space." description="Our structured five-phase procedure bridges creative thinking with practical coordination through construction." backgroundImage="/photos/process-page-hero.jpg" className="process-page-hero"/><section className="process-intro section-pad"><span className="eyebrow"><span className="eyebrow-dot"/> 5-phase architectural journey</span><p>{procedureIntro}</p></section><section className="phase-list section-pad">{phases.map((phase,i) => <article className={`phase-card ${i%2 ? 'reverse' : ''}`} key={phase.n}><div className="phase-photo"><img src={phase.image} alt={`${phase.title} phase`} loading="lazy"/></div><div className="phase-copy"><span className="eyebrow"><span className="eyebrow-dot"/> Phase {phase.n}</span><h2>{phase.title}</h2><h3>{phase.subtitle}</h3><p>{phase.desc}</p><ul>{phase.points.map(point => <li key={point}>{point}</li>)}</ul></div></article>)}</section><section className="next-step section-pad"><span className="eyebrow"><span className="eyebrow-dot"/> Ready to begin?</span><Link to="/contact" className="contact-title">Tell us<br/><em>what you imagine.</em><ArrowUpRight/></Link></section></main>;
 }
 
 export function ContactPage() {

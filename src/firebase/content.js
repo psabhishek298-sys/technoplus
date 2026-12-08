@@ -204,6 +204,7 @@ export async function saveContent(collectionName, id, value) {
       location: String(value.location || ''),
       description: String(value.description || ''),
       src: String(value.src || ''),
+      ...(collectionName === 'aboutTourism' ? { projectId: String(value.projectId || '') } : {}),
       order: Number(value.order) || 1,
       published: true,
       updatedAt: serverTimestamp(),
