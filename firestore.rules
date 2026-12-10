@@ -14,7 +14,7 @@ service cloud.firestore {
     // homeExpertise: title, location, description, secure Cloudinary photo URL,
     // published, order, createdAt, updatedAt.
     // aboutTourism: name, location, description, secure Cloudinary photo URL,
-    // published, order, createdAt, updatedAt.
+    // optional projectId, published, order, createdAt, updatedAt.
     // siteSections/homeHero: mainImage, sideImage, detailImage, published,
     // createdAt, updatedAt. All image binaries live in Cloudinary.
     // siteSections/homeExpertise: name, heading, description, published,
@@ -179,13 +179,14 @@ service cloud.firestore {
     }
 
     function validAboutTourism(data) {
-      return only(data, ['name', 'location', 'description', 'src', 'published', 'order', 'createdAt', 'updatedAt'])
+      return only(data, ['name', 'location', 'description', 'src', 'projectId', 'published', 'order', 'createdAt', 'updatedAt'])
         && required(data, ['name', 'location', 'description', 'src', 'published', 'order', 'createdAt', 'updatedAt'])
         && boundedString(data, 'name', 1, 140)
         && boundedString(data, 'location', 1, 160)
         && boundedString(data, 'description', 1, 800)
         && boundedString(data, 'src', 1, 700)
         && data.src.matches('^https://res[.]cloudinary[.]com/.*')
+        && (!data.keys().hasAny(['projectId']) || boundedString(data, 'projectId', 0, 150))
         && data.published is bool
         && validOrder(data)
         && data.createdAt is timestamp
